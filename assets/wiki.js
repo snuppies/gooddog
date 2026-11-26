@@ -68,6 +68,92 @@
     return rows;
   }
 
+  // ---- Lonely Tower enemies ({{Enemy Info}} pages) -------------------------
+  function cleanWiki(t, title) {
+    return String(t || "")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<ref[^>]*\/>|<ref[^>]*>[\s\S]*?<\/ref>/gi, "")
+      .replace(/\{\{PAGENAME\}\}/g, title || "")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/?(p|div|span|small|big|b|i|u|center)\b[^>]*>/gi, "")
+      .replace(/\[\[(?:File|Image):[^\]]*\]\]/gi, "")
+      .replace(/\[\[([^\]|]*)\|([^\]]*)\]\]/g, "$2")
+      .replace(/\[\[([^\]]*)\]\]/g, "$1")
+      .replace(/'''(.*?)'''/g, "$1").replace(/''(.*?)''/g, "$1")
+      .replace(/&nbsp;/g, " ")
+      .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  function templateBody(text, name) {
+    const i = text.search(new RegExp("\\{\\{\\s*" + name + "\\s*\\|", "i"));
+    if (i < 0) return null;
+    let depth = 0;
+    for (let j = i; j < text.length - 1; j++) {
+      if (text[j] === "{" && text[j + 1] === "{") { depth++; j++; }
+      else if (text[j] === "}" && text[j + 1] === "}") { depth--; j++; if (depth === 0) return text.slice(text.indexOf("|", i) + 1, j - 1); }
+    }
+    return null;
+  }
+  // Split template arguments on | that isn't inside {{ }} or [[ ]].
+  function splitTop(body) {
+    const out = []; let depth = 0, cur = "";
+    for (let j = 0; j < body.length; j++) {
+      const two = body.slice(j, j + 2);
+      if (two === "{{" || two === "[[") { depth++; cur += two; j++; continue; }
+      if ((two === "}}" || two === "]]") && depth > 0) { depth--; cur += two; j++; continue; }
+      if (body[j] === "|" && depth === 0) { out.push(cur); cur = ""; continue; }
+      cur += body[j];
+    }
+    out.push(cur);
+    return out;
+  }
+  function tableCell(s) {
+    s = s.replace(/^\s*\|/, "");
+    const m = /^\s*style\s*=\s*"[^"]*"\s*\|/.exec(s);
+    return (m ? s.slice(m[0].length) : s).trim();
+  }
+  function parseEnemy(title, wikitext) {
+    const text = String(wikitext || "").replace(/<!--[\s\S]*?-->/g, "");
+    const body = templateBody(text, "Enemy Info");
+    if (body == null) return null;
+    const f = {};
+    for (const part of splitTop(body)) {
+      const i = part.indexOf("=");
+      if (i > 0) f[part.slice(0, i).trim().toLowerCase()] = part.slice(i + 1).trim();
+    }
+    const desc = cleanWiki(f.description, title);
+    const enemy = {
+      name: title,
+      image: cleanWiki(f.image, title).replace(/^File:/i, ""),
+      alt: cleanWiki(f.alt, title),
+      description: /^none$/i.test(desc) ? "" : desc,
+      type: cleanWiki(f.type, title),
+      hp: num(f.hp),
+      bravery: num(f.bravery),
+      locations: cleanWiki(f.locations, title).split(/\n|,/).map((x) => x.trim()).filter(Boolean),
+      boss: /^(true|yes|1)$/i.test(String(f.is_boss || "").trim()) || /\[\[\s*Category:Bosses\s*\]\]/i.test(text),
+      drops: [], moves: [], strategy: "",
+    };
+    for (const m of text.matchAll(/\{\{\s*DropsRow\s*\|([^{}]*)\}\}/gi)) {
+      const d = {};
+      for (const part of m[1].split("|")) { const i = part.indexOf("="); if (i > 0) d[part.slice(0, i).trim().toLowerCase()] = part.slice(i + 1).trim(); }
+      if (d.item) enemy.drops.push({ item: d.item, rarity: d.rarity || "" });
+    }
+    const at = text.search(/Enemy Moves/i);
+    if (at >= 0) {
+      const end = text.indexOf("\n|}", at);
+      for (const row of text.slice(at, end > 0 ? end : undefined).split(/\n\|-/)) {
+        const k = row.indexOf("||");
+        if (k < 0) continue;
+        const say = cleanWiki(tableCell(row.slice(0, k)), title).replace(/^"([\s\S]*)"$/, "$1");
+        const effect = cleanWiki(tableCell(row.slice(k + 2)), title);
+        if (say) enemy.moves.push({ say, effect: effect === "-" ? "" : effect });
+      }
+    }
+    const strat = /==\s*Strateg(?:y|ies)\s*==([\s\S]*?)(?=\n==[^=]|\[\[\s*Category:|$)/i.exec(text);
+    if (strat) enemy.strategy = cleanWiki(strat[1], title);
+    return enemy;
+  }
+
   // Auction House: sell = ceil(base value × 0.7 × market). Matches 320/320 live items.
   const MARKETS = [
     { id: "slump", label: "In a slump", mult: 0.9 },
@@ -77,7 +163,7 @@
   ];
   function sellPrice(base, mult) { return Math.ceil(Math.round(base * 0.7 * mult * 1e6) / 1e6); }
 
-  const api_ = { WIKI, api, pageUrl, fileUrl, num, field, norm, fileToName, splitList, parseFishingRows, MARKETS, sellPrice };
+  const api_ = { WIKI, api, pageUrl, fileUrl, num, field, norm, fileToName, splitList, parseFishingRows, parseEnemy, cleanWiki, MARKETS, sellPrice };
   if (typeof module !== "undefined" && module.exports) module.exports = api_;
   else root.DogWiki = api_;
 })(typeof globalThis !== "undefined" ? globalThis : this);

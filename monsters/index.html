@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<title>Monster Guide · Good Dog</title>
+<meta name="description" content="Every Lonely Tower enemy in Dog Online: HP, type, floors, moves, drops and tips.">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.mon { border-bottom: 1px solid var(--line); }
+.mon:last-child { border-bottom: 0; }
+.mon > summary { list-style: none; display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 0; cursor: pointer; }
+.mon > summary::-webkit-details-marker { display: none; }
+.mon > summary img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; background: var(--panel-2); border-radius: 10px; grid-row: span 2; }
+.mon h3 { margin: 0; font-size: 16px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.mon .stats { display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--muted); grid-column: 2; }
+.mon .hp { font: 700 18px var(--display); color: var(--fg); text-align: right; grid-row: span 2; white-space: nowrap; }
+.mon .hp small { display: block; font: 600 11px var(--body); color: var(--muted); }
+.boss { background: #5a2f36; border-color: #8a3f4a; color: #ffd3d3; }
+.chev { transition: transform .15s; display: inline-block; color: var(--muted); }
+.mon[open] .chev { transform: rotate(90deg); }
+.body { padding: 0 0 14px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
+.body h4 { margin: 0 0 4px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.body p { margin: 0; white-space: pre-line; }
+.moves td:first-child { font-style: italic; }
+.moves td { font-size: 13.5px; white-space: pre-line; }
+.drops { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+.drop { display: flex; justify-content: space-between; gap: 8px; background: var(--panel-2); border-radius: 8px; padding: 5px 9px; font-size: 13.5px; }
+.drop span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.drop.hit { outline: 2px solid var(--mark); }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.check input { width: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../"><picture><source srcset="../assets/logo-sm.png" media="(prefers-reduced-motion: reduce)"><img src="../assets/logo-sm.webp" width="240" height="126" alt="Good Dog"></picture></a>
+    <nav class="nav" aria-label="Tools">
+      <a href="../temple/">Temple</a>
+      <a href="../bone/">Golden Bone</a>
+      <a href="../sell/">Sell prices</a>
+      <a href="../fish/">Fish finder</a>
+      <a href="../monsters/" aria-current="page">Monsters</a>
+    </nav>
+  </header>
+  <section>
+    <h1>Monster Guide</h1>
+    <p class="lede">Every enemy in the Lonely Tower: how tough it is, where it lives, what it says, and what it drops. Search by monster or by the item you're hunting.</p>
+  </section>
+
+  <section class="card" aria-label="Filters">
+    <div class="row">
+      <div class="field" style="flex-basis:220px">
+        <label for="q">Monster or drop</label>
+        <input id="q" type="search" autocomplete="off" placeholder="e.g. Balloon Dog, or Taco">
+      </div>
+      <div class="field"><label for="floor">Where</label><select id="floor"><option value="">Anywhere</option></select></div>
+      <div class="field"><label for="type">Type</label><select id="type"><option value="">Any type</option></select></div>
+      <div class="field"><label for="sort">Sort</label><select id="sort">
+        <option value="name">Name</option><option value="hp">HP, low to high</option><option value="-hp">HP, high to low</option>
+      </select></div>
+    </div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-top:10px">
+      <label class="check"><input type="checkbox" id="boss"> Bosses only</label>
+      <button type="button" class="btn" id="reload">Refresh from wiki</button>
+    </div>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <p class="muted" id="status" style="margin:0">Loading monsters from the wiki…</p>
+    <div id="list"></div>
+  </section>
+  <footer>
+    <p>A fan-made site. Not affiliated with or endorsed by Dog Online.</p>
+    <p>Item, fishing and monster data comes live from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>. These are calculators and guides only; nothing here plays the game for you.</p>
+  </footer>
+</div>
+<script src="../assets/wiki.js"></script>
+<script>
+(() => {
+  "use strict";
+  const W = window.DogWiki;
+  const $ = (id) => document.getElementById(id);
+  const q = $("q"), floorSel = $("floor"), typeSel = $("type"), sortSel = $("sort"), bossBox = $("boss");
+  const status = $("status"), list = $("list");
+  let data = null;
+  const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids.filter((k) => k != null)); return e; };
+
+  async function load(force) {
+    status.textContent = "Loading monsters from the wiki…"; list.textContent = "";
+    if (force) { try { Object.keys(localStorage).filter((k) => k.startsWith("dw:")).forEach((k) => localStorage.removeItem(k)); } catch (e) {} }
+    try {
+      const pages = new Map();
+      let cont = {};
+      for (let guard = 0; cont && guard < 40; guard++) {
+        const r = await W.api(Object.assign({ action: "query", generator: "categorymembers", gcmtitle: "Category:Enemies", gcmnamespace: "0", gcmlimit: "50",
+          prop: "revisions", rvprop: "content", rvslots: "main" }, cont));
+        for (const p of (r.query && r.query.pages) || []) {
+          const old = pages.get(p.pageid);
+          if (!old || (!old.revisions && p.revisions)) pages.set(p.pageid, p);
+        }
+        cont = r.continue || null;
+      }
+      const enemies = [];
+      for (const p of pages.values()) {
+        if (!p.revisions) continue;
+        const e = W.parseEnemy(p.title, p.revisions[0].slots.main.content);
+        if (e) enemies.push(e);
+      }
+      const floors = [...new Set(enemies.flatMap((e) => e.locations))].sort(floorOrder);
+      const types = [...new Set(enemies.map((e) => e.type).filter(Boolean))].sort();
+      data = { enemies, floors, types };
+      fill(floorSel, floors); fill(typeSel, types);
+      readHash(); render();
+    } catch (e) {
+      status.textContent = ""; status.append(el("span", { className: "err", textContent: "Couldn't load from the wiki (" + e.message + "). Try again in a minute." }));
+    }
+  }
+  function floorOrder(a, b) {
+    const n = (s) => { const m = /Floor (\d+)/i.exec(s); return m ? Number(m[1]) : 99; };
+    return n(a) - n(b) || a.localeCompare(b);
+  }
+  function fill(sel, values) {
+    const keep = sel.value;
+    while (sel.options.length > 1) sel.remove(1);
+    for (const v of values) sel.add(new Option(v, v));
+    sel.value = values.includes(keep) ? keep : "";
+  }
+
+  function render() {
+    if (!data) return;
+    const text = W.norm(q.value);
+    let shown = data.enemies.filter((e) =>
+      (!floorSel.value || e.locations.includes(floorSel.value)) &&
+      (!typeSel.value || e.type === typeSel.value) &&
+      (!bossBox.checked || e.boss) &&
+      (!text || W.norm(e.name).includes(text) || e.drops.some((d) => W.norm(d.item).includes(text))));
+    const s = sortSel.value;
+    shown.sort((a, b) => s === "name" ? a.name.localeCompare(b.name) : (s === "hp" ? 1 : -1) * ((a.hp ?? 1e9) - (b.hp ?? 1e9)) || a.name.localeCompare(b.name));
+    status.textContent = shown.length === data.enemies.length
+      ? data.enemies.length + " monsters on the wiki. Tap one for moves and drops."
+      : shown.length ? shown.length + " of " + data.enemies.length + " match." : "No monsters match. Try fewer filters.";
+    list.textContent = "";
+    const autoOpen = shown.length <= 2;
+    for (const e of shown) list.append(card(e, text, autoOpen));
+    writeHash();
+  }
+
+  function card(e, text, open) {
+    const img = el("img", { src: W.fileUrl(e.image || ("Enemy " + e.name + ".png")), alt: e.alt || "", loading: "lazy", width: 56, height: 56 });
+    img.addEventListener("error", () => { img.style.visibility = "hidden"; }, { once: true });
+    const name = el("h3", null, e.name, e.boss ? el("span", { className: "tag boss", textContent: "Boss" }) : null, el("span", { className: "chev", textContent: "›" }));
+    const stats = el("div", { className: "stats" },
+      e.type ? el("span", { className: "tag", textContent: e.type }) : null,
+      ...e.locations.map((l) => el("span", { className: "tag", textContent: l })),
+      e.bravery != null ? el("span", { className: "tag", textContent: "+" + e.bravery + " Bravery" }) : null);
+    const hp = el("div", { className: "hp" }, e.hp != null ? String(e.hp) : "?", el("small", { textContent: "HP" }));
+    const sum = el("summary", null, img, name, hp, stats);
+    const body = el("div", { className: "body" });
+    if (e.description) body.append(el("p", { textContent: e.description }));
+    if (e.moves.length) {
+      const tb = el("tbody");
+      for (const m of e.moves) tb.append(el("tr", null, el("td", { textContent: m.say }), el("td", { textContent: m.effect || "—" })));
+      body.append(el("div", null, el("h4", { textContent: "Moves" }), el("table", { className: "moves" }, el("thead", null, el("tr", null, el("th", { textContent: "It says" }), el("th", { textContent: "What happens" }))), tb)));
+    }
+    if (e.drops.length) {
+      const grid = el("div", { className: "drops" });
+      for (const d of e.drops) grid.append(el("div", { className: "drop" + (text && W.norm(d.item).includes(text) ? " hit" : "") }, el("span", { textContent: d.item }), el("span", { textContent: d.rarity })));
+      body.append(el("div", null, el("h4", { textContent: "Drops" }), grid));
+    }
+    if (e.strategy) body.append(el("div", null, el("h4", { textContent: "Tips" }), el("p", { textContent: e.strategy })));
+    body.append(el("a", { href: W.pageUrl(e.name), target: "_blank", rel: "noopener", textContent: "Full page on dogonline.wiki →" }));
+    const d = el("details", { className: "mon" }, sum, body);
+    d.open = open;
+    return d;
+  }
+
+  function writeHash() {
+    const p = new URLSearchParams();
+    if (q.value.trim()) p.set("q", q.value.trim());
+    if (floorSel.value) p.set("where", floorSel.value);
+    if (typeSel.value) p.set("type", typeSel.value);
+    if (bossBox.checked) p.set("boss", "1");
+    const h = p.toString();
+    history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
+  }
+  function readHash() {
+    const p = new URLSearchParams(location.hash.slice(1));
+    if (p.has("q")) q.value = p.get("q");
+    if (p.has("where")) floorSel.value = p.get("where");
+    if (p.has("type")) typeSel.value = p.get("type");
+    bossBox.checked = p.get("boss") === "1";
+  }
+
+  let t = 0;
+  q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(render, 150); });
+  [floorSel, typeSel, sortSel, bossBox].forEach((x) => x.addEventListener("change", render));
+  $("reload").addEventListener("click", () => load(true));
+  load(false);
+})();
+</script>
+<script src="../assets/eggs.js"></script>
+</body>
+</html>

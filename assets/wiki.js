@@ -154,6 +154,70 @@
     return enemy;
   }
 
+  // Every field of the first {{Name|a=..|b=..}} template on a page.
+  function templateFields(wikitext, name) {
+    const body = templateBody(String(wikitext || "").replace(/<!--[\s\S]*?-->/g, ""), name);
+    if (body == null) return null;
+    const f = {};
+    for (const part of splitTop(body)) {
+      const i = part.indexOf("=");
+      if (i > 0) f[part.slice(0, i).trim().toLowerCase()] = part.slice(i + 1).trim();
+    }
+    return f;
+  }
+
+  // All Lonely Tower enemies (Category:Enemies), parsed. Shared by the monster and item pages.
+  async function loadEnemies() {
+    const pages = new Map();
+    let cont = {};
+    for (let guard = 0; cont && guard < 40; guard++) {
+      const r = await api(Object.assign({ action: "query", generator: "categorymembers", gcmtitle: "Category:Enemies", gcmnamespace: "0", gcmlimit: "50",
+        prop: "revisions", rvprop: "content", rvslots: "main" }, cont));
+      for (const p of (r.query && r.query.pages) || []) {
+        const old = pages.get(p.pageid);
+        if (!old || (!old.revisions && p.revisions)) pages.set(p.pageid, p);
+      }
+      cont = r.continue || null;
+    }
+    const out = [];
+    for (const p of pages.values()) {
+      if (!p.revisions) continue;
+      const e = parseEnemy(p.title, p.revisions[0].slots.main.content);
+      if (e) out.push(e);
+    }
+    return out;
+  }
+
+  // Turn the wiki's rendered {{ItemObtainedBy}} tables into plain rows (never inserted as HTML).
+  function parseObtained(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    doc.querySelectorAll("style, script, link, img, .mw-empty-elt").forEach((n) => n.remove());
+    const tables = [];
+    doc.querySelectorAll("table").forEach((t) => {
+      let title = ""; const headerRows = [], rows = [];
+      t.querySelectorAll("tr").forEach((tr) => {
+        const tds = [...tr.querySelectorAll("td")], ths = [...tr.querySelectorAll("th")];
+        if (tds.length) {
+          const cells = tds.map((td) => {
+            const a = [...td.querySelectorAll("a[href^='/wiki/']")].find((x) => !/^\/wiki\/File:/i.test(x.getAttribute("href")));
+            let text = (td.textContent || "").replace(/\s+/g, " ").trim();
+            if (!text && a) text = (a.getAttribute("title") || "").trim();
+            return a ? { text, page: decodeURIComponent(a.getAttribute("href").replace(/^\/wiki\//, "")).replace(/_/g, " ") } : { text };
+          }).filter((c) => c.text);
+          if (cells.length) rows.push(cells);
+        } else if (ths.length === 1 && ths[0].classList.contains("Table-Title")) title = ths[0].textContent.replace(/\s+/g, " ").trim();
+        else if (ths.length) headerRows.push(ths.map((th) => th.textContent.replace(/\s+/g, " ").trim()));
+      });
+      if (!rows.length) return;
+      const width = Math.max(...rows.map((r) => r.length)), last = headerRows[headerRows.length - 1] || [];
+      tables.push({ title, headers: last.length === width ? last : [], rows });
+    });
+    return tables;
+  }
+
+  // Link to our own item page.
+  function itemHref(name, base) { return (base || "../") + "item/#" + encodeURIComponent(name); }
+
   // Auction House: sell = ceil(base value × 0.7 × market). Matches 320/320 live items.
   const MARKETS = [
     { id: "slump", label: "In a slump", mult: 0.9 },
@@ -163,7 +227,7 @@
   ];
   function sellPrice(base, mult) { return Math.ceil(Math.round(base * 0.7 * mult * 1e6) / 1e6); }
 
-  const api_ = { WIKI, api, pageUrl, fileUrl, num, field, norm, fileToName, splitList, parseFishingRows, parseEnemy, cleanWiki, MARKETS, sellPrice };
+  const api_ = { WIKI, api, pageUrl, fileUrl, num, field, norm, fileToName, splitList, parseFishingRows, parseEnemy, cleanWiki, templateFields, loadEnemies, parseObtained, itemHref, MARKETS, sellPrice };
   if (typeof module !== "undefined" && module.exports) module.exports = api_;
   else root.DogWiki = api_;
 })(typeof globalThis !== "undefined" ? globalThis : this);

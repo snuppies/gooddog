@@ -29,9 +29,11 @@
 .moves td:first-child { font-style: italic; }
 .moves td { font-size: 13.5px; white-space: pre-line; }
 .drops { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
-.drop { display: flex; justify-content: space-between; gap: 8px; background: var(--panel-2); border-radius: 8px; padding: 5px 9px; font-size: 13.5px; }
+.drop { color: var(--fg); text-decoration: none; display: flex; justify-content: space-between; gap: 8px; background: var(--panel-2); border-radius: 8px; padding: 5px 9px; font-size: 13.5px; }
 .drop span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .drop.hit { outline: 2px solid var(--mark); }
+.drop:hover { background: var(--line); }
+.drop span:first-child { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
 .check input { width: auto; }
 </style>
@@ -46,6 +48,7 @@
       <a href="../sell/">Sell prices</a>
       <a href="../fish/">Fish finder</a>
       <a href="../monsters/" aria-current="page">Monsters</a>
+      <a href="../item/">Items</a>
     </nav>
   </header>
   <section>
@@ -95,23 +98,7 @@
     status.textContent = "Loading monsters from the wiki…"; list.textContent = "";
     if (force) { try { Object.keys(localStorage).filter((k) => k.startsWith("dw:")).forEach((k) => localStorage.removeItem(k)); } catch (e) {} }
     try {
-      const pages = new Map();
-      let cont = {};
-      for (let guard = 0; cont && guard < 40; guard++) {
-        const r = await W.api(Object.assign({ action: "query", generator: "categorymembers", gcmtitle: "Category:Enemies", gcmnamespace: "0", gcmlimit: "50",
-          prop: "revisions", rvprop: "content", rvslots: "main" }, cont));
-        for (const p of (r.query && r.query.pages) || []) {
-          const old = pages.get(p.pageid);
-          if (!old || (!old.revisions && p.revisions)) pages.set(p.pageid, p);
-        }
-        cont = r.continue || null;
-      }
-      const enemies = [];
-      for (const p of pages.values()) {
-        if (!p.revisions) continue;
-        const e = W.parseEnemy(p.title, p.revisions[0].slots.main.content);
-        if (e) enemies.push(e);
-      }
+      const enemies = await W.loadEnemies();
       const floors = [...new Set(enemies.flatMap((e) => e.locations))].sort(floorOrder);
       const types = [...new Set(enemies.map((e) => e.type).filter(Boolean))].sort();
       data = { enemies, floors, types };
@@ -170,7 +157,7 @@
     }
     if (e.drops.length) {
       const grid = el("div", { className: "drops" });
-      for (const d of e.drops) grid.append(el("div", { className: "drop" + (text && W.norm(d.item).includes(text) ? " hit" : "") }, el("span", { textContent: d.item }), el("span", { textContent: d.rarity })));
+      for (const d of e.drops) grid.append(el("a", { className: "drop" + (text && W.norm(d.item).includes(text) ? " hit" : ""), href: W.itemHref(d.item) }, el("span", { textContent: d.item }), el("span", { textContent: d.rarity })));
       body.append(el("div", null, el("h4", { textContent: "Drops" }), grid));
     }
     if (e.strategy) body.append(el("div", null, el("h4", { textContent: "Tips" }), el("p", { textContent: e.strategy })));

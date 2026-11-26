@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <title>Item · Good Dog</title>
 <meta name="description" content="Look up any Dog Online item: what it is, what it sells for, how to get it and which monsters drop it.">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=20261126b">
 <style>
 #view { display: flex; flex-direction: column; gap: 14px; }
 .item-head { display: grid; grid-template-columns: 88px 1fr; gap: 14px; align-items: center; }
@@ -57,7 +57,7 @@
     <p>Item, fishing and monster data comes live from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>. These are calculators and guides only; nothing here plays the game for you.</p>
   </footer>
 </div>
-<script src="../assets/wiki.js"></script>
+<script src="../assets/wiki.js?v=20261126b"></script>
 <script>
 (() => {
   "use strict";
@@ -69,6 +69,16 @@
   let token = 0;
 
   async function show(name) {
+    try { await showItem(name); }
+    catch (e) {
+      view.textContent = "";
+      view.append(el("section", { className: "card" }, el("h1", { textContent: name }),
+        el("p", { className: "err", textContent: "Something went wrong showing this item: " + (e && e.message || e) }),
+        el("p", { className: "muted", textContent: "Try refreshing the page. If it keeps happening, send this message to the site owner." })));
+      if (window.console) console.error(e);
+    }
+  }
+  async function showItem(name) {
     const my = ++token;
     document.title = name + " · Good Dog";
     view.textContent = "";
@@ -83,13 +93,13 @@
     }
     if (my !== token) return;
     view.textContent = "";
-    if ((!page || page.missing || !page.revisions) && !show.retry) {
+    if ((!page || page.missing || !page.revisions) && !showItem.retry) {
       // Try a different capitalisation or a close match before giving up.
       let titles = [];
       try { titles = await findTitles(name); } catch (e) {}
       if (my !== token) return;
       const exact = titles.find((t) => W.norm(t) === W.norm(name));
-      if (exact && exact !== name) { show.retry = true; try { history.replaceState(null, "", "#" + encodeURIComponent(exact)); await show(exact); } finally { show.retry = false; } return; }
+      if (exact && exact !== name) { showItem.retry = true; try { history.replaceState(null, "", "#" + encodeURIComponent(exact)); await showItem(exact); } finally { showItem.retry = false; } return; }
       if (titles.length) {
         view.textContent = "";
         const ul = el("ul", null, ...titles.map((t) => el("li", null, el("a", { href: "#" + encodeURIComponent(t), textContent: t }))));
@@ -215,7 +225,11 @@
     if (e.key === "ArrowUp") { e.preventDefault(); (i <= 0 ? q : btns[i - 1]).focus(); }
   });
   document.addEventListener("click", (e) => { if (!suggest.contains(e.target) && e.target !== q) suggest.hidden = true; });
-  function go(name) { suggest.hidden = true; q.value = ""; location.hash = encodeURIComponent(name); }
+  function go(name) {
+    suggest.hidden = true; q.value = "";
+    const h = "#" + encodeURIComponent(name);
+    if (location.hash === h) show(name); else location.hash = h; // same item again: hashchange won't fire
+  }
 
   function fromHash() {
     const name = decodeURIComponent(location.hash.slice(1)).trim();
@@ -225,6 +239,6 @@
   fromHash();
 })();
 </script>
-<script src="../assets/eggs.js"></script>
+<script src="../assets/eggs.js?v=20261126b"></script>
 </body>
 </html>

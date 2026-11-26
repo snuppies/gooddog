@@ -7,7 +7,8 @@ dogonline.wiki API in the visitor's browser and cached for a day.
 | Page | What it does |
 | --- | --- |
 | `/` | Home page listing the tools |
-| `/temple/` | Temple of Dog tile solver (fewest clicks) |
+| `/temple/` | Temple of Dog tile solver (fewest clicks), with share links |
+| `/bone/` | Golden Bone sliding-block solver (fewest moves, step-through), with share links |
 | `/sell/` | Auction House sell prices: value × 0.7 × market, rounded up |
 | `/fish/` | Fish finder: spot, bait, rod, time and weather for every catch on the wiki |
 

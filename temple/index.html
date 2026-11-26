@@ -76,6 +76,7 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
     <a class="brand" href="../">Good <span>Dog</span></a>
     <nav class="nav" aria-label="Tools">
       <a href="../temple/" aria-current="page">Temple</a>
+      <a href="../bone/">Golden Bone</a>
       <a href="../sell/">Sell prices</a>
       <a href="../fish/">Fish finder</a>
     </nav>
@@ -106,7 +107,10 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
       <button type="button" id="all-off">All gray</button>
       <button type="button" id="all-on">All green</button>
     </div>
-    <button type="button" class="btn" id="toggle-marks">Hide answer</button>
+    <div class="bar" style="gap:8px">
+      <button type="button" class="btn" id="share">Share this board</button>
+      <button type="button" class="btn" id="toggle-marks">Hide answer</button>
+    </div>
   </div>
 
   <div class="help">
@@ -120,6 +124,7 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
   </footer>
 </div>
 
+<script src="../assets/wiki.js"></script>
 <script>
 (() => {
   "use strict";
@@ -273,7 +278,13 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
   $("all-on").addEventListener("click", () => { cells.fill(1); render(); });
   $("toggle-marks").addEventListener("click", () => { showMarks = !showMarks; render(); });
 
-  load(5);
+  $("share").addEventListener("click", (ev) => window.shareBoard(n + ":" + cells.join(""), ev.currentTarget));
+
+  // A shared link looks like #5:0101001100... (size, then 1 = green, row by row).
+  const shared = /^#(\d):([01]+)$/.exec(location.hash);
+  if (shared && SIZES.includes(Number(shared[1])) && shared[2].length === Number(shared[1]) ** 2) {
+    n = Number(shared[1]); cells = [...shared[2]].map(Number); render();
+  } else load(5);
 })();
 </script>
 

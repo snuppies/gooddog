@@ -81,3 +81,16 @@
   if (typeof module !== "undefined" && module.exports) module.exports = api_;
   else root.DogWiki = api_;
 })(typeof globalThis !== "undefined" ? globalThis : this);
+
+// Share links: put the board in the address bar and copy it.
+(function (root) {
+  "use strict";
+  if (typeof document === "undefined") return;
+  root.shareBoard = async function (hash, button) {
+    history.replaceState(null, "", "#" + hash);
+    const old = button.dataset.label || (button.dataset.label = button.textContent);
+    try { await navigator.clipboard.writeText(location.href); button.textContent = "Link copied!"; }
+    catch (e) { button.textContent = "Link is in the address bar"; }
+    setTimeout(() => { button.textContent = old; }, 2200);
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);

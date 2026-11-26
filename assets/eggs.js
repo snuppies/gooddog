@@ -10,7 +10,7 @@
   .egg-tip::after { content: attr(data-tip); position: absolute; left: 50%; top: 100%; transform: translate(-50%, -4px); opacity: 0; pointer-events: none;
     background: #0f1426; color: #ffc94a; border: 1px solid #34406a; border-radius: 9px; padding: 6px 10px; font: 600 13px Inter, system-ui, sans-serif;
     white-space: nowrap; transition: opacity .15s, transform .15s; z-index: 5; }
-  .egg-tip:hover::after, .egg-tip:focus-within::after, .egg-tip.show::after { opacity: 1; transform: translate(-50%, 2px); }
+  .egg-tip.show::after { opacity: 1; transform: translate(-50%, 2px); }
   @keyframes egg-wag { 0%,100% { transform: rotate(0) } 20% { transform: rotate(-6deg) } 40% { transform: rotate(5deg) } 60% { transform: rotate(-4deg) } 80% { transform: rotate(3deg) } }
   .egg-wag { animation: egg-wag .7s ease-in-out 2; transform-origin: 30% 70%; }
   @keyframes egg-float { from { transform: translate(-50%, 0); opacity: 1 } to { transform: translate(-50%, -70px); opacity: 0 } }
@@ -28,11 +28,19 @@
     const wrap = document.createElement("span");
     wrap.className = "egg-tip"; wrap.dataset.tip = "the CC stands for Crash Course (in Dogology)";
     pic.replaceWith(wrap); wrap.append(pic);
-    let pats = 0, timer = 0;
+    let pats = 0, timer = 0, tipT = 0;
+    // Rare: about 1 in 10 hovers (or taps) shows the secret, for a few seconds.
+    const maybeTip = () => {
+      if (wrap.classList.contains("show") || Math.random() >= 0.1) return;
+      wrap.classList.add("show"); clearTimeout(tipT);
+      tipT = setTimeout(() => wrap.classList.remove("show"), 3000);
+    };
+    logo.addEventListener("mouseenter", maybeTip);
+    logo.addEventListener("touchstart", maybeTip, { passive: true });
     logo.style.cursor = "pointer";
     logo.addEventListener("click", () => {
-      wrap.classList.add("show"); clearTimeout(timer);
-      timer = setTimeout(() => { pats = 0; wrap.classList.remove("show"); }, 1500);
+      clearTimeout(timer);
+      timer = setTimeout(() => { pats = 0; }, 1500);
       if (++pats < 5) return;
       pats = 0;
       logo.classList.remove("egg-wag"); void logo.offsetWidth; logo.classList.add("egg-wag");

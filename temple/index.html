@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temple Tile Solver · Good Dog</title>
+<meta name="description" content="Fan-made solver for the Temple of Dog tile puzzle in Dog Online: copy your board and see the fewest clicks.">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one centered column — board on top, controls and answer beneath; game-night navy, committed single dark look */
+:root {
+  --bg: #161c30;
+  --panel: #1f2741;
+  --line: #34406a;
+  --fg: #eef1fb;
+  --muted: #9aa5c4;
+  --on: #7ae35c;
+  --on-deep: #3f9a2c;
+  --off: #6b6e78;
+  --off-deep: #45474f;
+  --mark: #ffc94a;
+  --accent: #5b82e6;
+  --display: "Pixelify Sans", "Courier New", monospace;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 40px;
+}
+.wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-wrap: balance; }
+.lede { margin: 6px 0 0; color: var(--muted); max-width: 60ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+.seg button { font: 600 14px var(--body); color: var(--muted); background: none; border: 0; border-radius: 7px; padding: 6px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.seg button:focus-visible, .btn:focus-visible, .tile:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+.btn { font: 600 14px var(--body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 7px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.board { display: grid; gap: clamp(5px, 1.6vw, 10px); width: 100%; max-width: 460px; margin: 0 auto; }
+.tile { position: relative; aspect-ratio: 1; max-width: 100%; border: 3px solid #0b0d16; border-radius: 16%; cursor: pointer; padding: 0;
+  background: var(--off); box-shadow: inset 0 -6px 0 var(--off-deep); transition: background .12s, box-shadow .12s, transform .08s; }
+.tile.on { background: var(--on); box-shadow: inset 0 -6px 0 var(--on-deep); }
+.tile:active { transform: scale(.96); }
+.tile svg { position: absolute; inset: 14%; width: 72%; height: 72%; }
+.tile .face { stroke: #2b2d33; stroke-width: 5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tile.on .face { stroke: #2f7a20; }
+.tile .eye-open { display: none; }
+.tile.on .eye-open { display: inline; }
+.tile.on .eye-shut { display: none; }
+.tile .pip { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.tile .pip span { width: 46%; aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--mark); background: rgba(255,201,74,.25);
+  box-shadow: 0 0 0 3px #0b0d16; display: grid; place-items: center; font: 700 clamp(12px, 3.6vw, 20px) var(--display); color: #fff; text-shadow: 0 1px 0 #000; }
+.answer { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.big { font: 700 26px/1.1 var(--display); }
+.big b { color: var(--mark); }
+.muted { color: var(--muted); font-size: 13.5px; }
+.list { font-variant-numeric: tabular-nums; }
+.help { color: var(--muted); font-size: 13.5px; display: flex; flex-direction: column; gap: 6px; }
+.help p { margin: 0; max-width: 62ch; }
+.key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../">Good <span>Dog</span></a>
+    <nav class="nav" aria-label="Tools">
+      <a href="../temple/" aria-current="page">Temple</a>
+      <a href="../sell/">Sell prices</a>
+      <a href="../fish/">Fish finder</a>
+    </nav>
+  </header>
+  <header>
+    <h1>Temple Tile Solver</h1>
+    <p class="lede">For the Temple of Dog lights puzzle. Copy your board below, and it shows the fewest clicks that turn every dog on.</p>
+  </header>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Board size" id="sizes"></div>
+    <div class="seg" role="group" aria-label="What a tap does">
+      <button type="button" id="mode-edit" aria-pressed="true">Copy board</button>
+      <button type="button" id="mode-play" aria-pressed="false">Try moves</button>
+    </div>
+  </div>
+
+  <div class="board" id="board" aria-label="Puzzle board"></div>
+
+  <section class="answer" aria-live="polite">
+    <div class="big" id="answer-head"></div>
+    <div class="list" id="answer-list"></div>
+    <div class="muted" id="answer-note"></div>
+  </section>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Quick fill">
+      <button type="button" id="all-off">All gray</button>
+      <button type="button" id="all-on">All green</button>
+    </div>
+    <button type="button" class="btn" id="toggle-marks">Hide answer</button>
+  </div>
+
+  <div class="help">
+    <p><strong>Copy board:</strong> tap a tile to switch it between <span class="key" style="background:var(--on)"></span>green (on) and <span class="key" style="background:var(--off)"></span>gray (off) until it matches the game.</p>
+    <p><strong>Try moves:</strong> tap works like the game. It flips that tile and the ones directly above, below, left and right, so you can check the answer before clicking in Dog Online.</p>
+    <p>Gold rings mark the tiles to click. Order doesn't matter, and clicking a tile twice undoes it.</p>
+  </div>
+  <footer>
+    <p>A fan-made site. Not affiliated with or endorsed by Dog Online.</p>
+    <p>Item and fishing data comes live from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>. These are calculators and guides only; nothing here plays the game for you.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const SIZES = [3, 4, 5, 6];
+  // Example board shown on first load (1 = green).
+  const EXAMPLE = { 5: "01010" + "01100" + "00010" + "11111" + "00010" };
+
+  let n = 5;
+  let cells = [];
+  let mode = "edit";
+  let showMarks = true;
+
+  const $ = (id) => document.getElementById(id);
+  const board = $("board");
+
+  const FACE = `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="face">
+    <path class="eye-shut" d="M18 30q10 9 20 0M62 30q10 9 20 0"/>
+    <circle class="eye-open" cx="28" cy="28" r="9"/><circle class="eye-open" cx="72" cy="28" r="9"/>
+    <path d="M40 46h20l-10 11z"/><path d="M50 57v6M14 58q10 16 36 6q26 10 36-6"/><path d="M42 66q8 16 16 0"/></g></svg>`;
+
+  function load(size) {
+    n = size;
+    const ex = EXAMPLE[size];
+    cells = ex ? [...ex].map(Number) : Array(size * size).fill(0);
+    render();
+  }
+
+  // ---- solver: GF(2) elimination, then try every combination of the free
+  // choices to find the solution with the fewest clicks.
+  function solve(state, size) {
+    const N = size * size;
+    const rows = [];
+    for (let r = 0; r < size; r++)
+      for (let c = 0; c < size; c++) {
+        const row = new Uint8Array(N + 1);
+        for (const [dr, dc] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const rr = r + dr, cc = c + dc;
+          if (rr >= 0 && rr < size && cc >= 0 && cc < size) row[rr * size + cc] = 1;
+        }
+        row[N] = 1 - state[r * size + c]; // tiles that must flip
+        rows.push(row);
+      }
+    const pivotCol = [];
+    let pr = 0;
+    for (let col = 0; col < N && pr < N; col++) {
+      let sel = -1;
+      for (let i = pr; i < N; i++) if (rows[i][col]) { sel = i; break; }
+      if (sel < 0) continue;
+      [rows[pr], rows[sel]] = [rows[sel], rows[pr]];
+      for (let i = 0; i < N; i++) if (i !== pr && rows[i][col]) for (let k = col; k <= N; k++) rows[i][k] ^= rows[pr][k];
+      pivotCol.push(col);
+      pr++;
+    }
+    for (let i = pr; i < N; i++) if (rows[i][N]) return null; // unsolvable
+    const isPivot = new Set(pivotCol);
+    const free = [];
+    for (let c = 0; c < N; c++) if (!isPivot.has(c)) free.push(c);
+    if (free.length > 16) return null;
+    let best = null;
+    for (let mask = 0; mask < 1 << free.length; mask++) {
+      const x = new Uint8Array(N);
+      free.forEach((f, i) => (x[f] = (mask >> i) & 1));
+      for (let i = pivotCol.length - 1; i >= 0; i--) {
+        const pc = pivotCol[i];
+        let v = rows[i][N];
+        for (const f of free) if (rows[i][f] && x[f]) v ^= 1;
+        x[pc] = v;
+      }
+      const count = x.reduce((a, b) => a + b, 0);
+      if (!best || count < best.count) best = { x, count, ways: 1 };
+      else if (count === best.count) best.ways++;
+    }
+    return best;
+  }
+
+  function press(i) {
+    const r = Math.floor(i / n), c = i % n;
+    for (const [dr, dc] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const rr = r + dr, cc = c + dc;
+      if (rr >= 0 && rr < n && cc >= 0 && cc < n) cells[rr * n + cc] ^= 1;
+    }
+  }
+
+  function render() {
+    $("sizes").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.n === n)));
+    $("mode-edit").setAttribute("aria-pressed", String(mode === "edit"));
+    $("mode-play").setAttribute("aria-pressed", String(mode === "play"));
+    $("toggle-marks").textContent = showMarks ? "Hide answer" : "Show answer";
+
+    const sol = solve(cells, n);
+    board.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+    board.replaceChildren();
+    cells.forEach((v, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tile" + (v ? " on" : "");
+      const r = Math.floor(i / n) + 1, c = (i % n) + 1;
+      const marked = sol && showMarks && sol.x[i];
+      b.setAttribute("aria-label", `Row ${r}, tile ${c}: ${v ? "green" : "gray"}${marked ? ", click this one" : ""}`);
+      b.innerHTML = FACE;
+      if (marked) {
+        const pip = document.createElement("div");
+        pip.className = "pip";
+        pip.innerHTML = "<span></span>";
+        b.append(pip);
+      }
+      b.addEventListener("click", () => {
+        if (mode === "edit") cells[i] ^= 1;
+        else press(i);
+        render();
+        const again = board.children[i];
+        if (again) again.focus();
+      });
+      board.append(b);
+    });
+
+    const head = $("answer-head"), list = $("answer-list"), note = $("answer-note");
+    if (cells.every(Boolean)) {
+      head.innerHTML = "Solved! Every dog is on.";
+      list.textContent = "";
+      note.textContent = "";
+    } else if (!sol) {
+      head.textContent = "This board can't be solved.";
+      list.textContent = "";
+      note.textContent = "Double-check each tile against the game. One wrong tile is the usual cause.";
+    } else {
+      head.innerHTML = `Fewest clicks: <b>${sol.count}</b>`;
+      const byRow = [];
+      for (let r = 0; r < n; r++) {
+        const cols = [];
+        for (let c = 0; c < n; c++) if (sol.x[r * n + c]) cols.push(c + 1);
+        if (cols.length) byRow.push(`Row ${r + 1}: ${cols.length > 1 ? "tiles" : "tile"} ${cols.join(", ")}`);
+      }
+      list.textContent = showMarks ? byRow.join(" · ") : "Answer hidden.";
+      note.textContent = (sol.ways > 1 ? `There are ${sol.ways} different ways to do it in ${sol.count}; this is one of them. ` : "") +
+        "Rows count from the top, tiles from the left.";
+    }
+  }
+
+  SIZES.forEach((s) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.n = s;
+    b.textContent = `${s}×${s}`;
+    b.addEventListener("click", () => load(s));
+    $("sizes").append(b);
+  });
+  $("mode-edit").addEventListener("click", () => { mode = "edit"; render(); });
+  $("mode-play").addEventListener("click", () => { mode = "play"; render(); });
+  $("all-off").addEventListener("click", () => { cells.fill(0); render(); });
+  $("all-on").addEventListener("click", () => { cells.fill(1); render(); });
+  $("toggle-marks").addEventListener("click", () => { showMarks = !showMarks; render(); });
+
+  load(5);
+})();
+</script>
+
+</body>
+</html>

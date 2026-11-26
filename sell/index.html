@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<title>Sell Price Calculator · Good Dog</title>
+<meta name="description" content="Work out what a Dog Online item sells for at the Auction House in every market condition.">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../">Good <span>Dog</span></a>
+    <nav class="nav" aria-label="Tools">
+      <a href="../temple/">Temple</a>
+      <a href="../sell/" aria-current="page">Sell prices</a>
+      <a href="../fish/">Fish finder</a>
+    </nav>
+  </header>
+  <section>
+    <h1>Sell Price Calculator</h1>
+    <p class="lede">The Auction House pays 70% of an item's value, then adjusts for the market's mood. Search for an item or type its value to see what it sells for today.</p>
+  </section>
+
+  <section class="card" aria-label="Item">
+    <div class="row">
+      <div class="field" style="flex-basis:260px">
+        <label for="q">Item name</label>
+        <input id="q" type="search" autocomplete="off" placeholder="e.g. Salmon" aria-autocomplete="list" aria-controls="suggest">
+        <ul class="suggest" id="suggest" role="listbox" hidden></ul>
+      </div>
+      <div class="field">
+        <label for="base">Item value (in-game price)</label>
+        <input id="base" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 250">
+      </div>
+      <div class="field" style="flex:0 1 110px">
+        <label for="qty">How many</label>
+        <input id="qty" type="number" inputmode="numeric" min="1" step="1" value="1">
+      </div>
+    </div>
+    <p class="muted" id="status" aria-live="polite" style="margin:10px 0 0">The item value is the price shown on the item in your inventory.</p>
+  </section>
+
+  <section class="card" aria-label="Sell prices">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 style="margin:0">At the Auction House</h2>
+      <div class="field" style="flex:0 1 200px">
+        <label for="market">Today's market</label>
+        <select id="market"></select>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Market</th><th class="num">Each</th><th class="num">Total</th></tr></thead>
+      <tbody id="out"></tbody>
+    </table>
+    <p class="muted" id="note" style="margin:10px 0 0"></p>
+  </section>
+
+  <section class="muted">
+    <p><strong>How it's worked out:</strong> sell price = item value × 0.7 × market, rounded up. The market multipliers are 0.9 (in a slump), 1.0 (chugging along), 1.1 (looking hot) and 1.2 (hot hot hot). You can see today's mood at the top of the Auction House.</p>
+  </section>
+  <footer>
+    <p>A fan-made site. Not affiliated with or endorsed by Dog Online.</p>
+    <p>Item and fishing data comes live from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>. These are calculators and guides only; nothing here plays the game for you.</p>
+  </footer>
+</div>
+<script src="../assets/wiki.js"></script>
+<script>
+(() => {
+  "use strict";
+  const W = window.DogWiki;
+  const $ = (id) => document.getElementById(id);
+  const q = $("q"), base = $("base"), qty = $("qty"), market = $("market"), out = $("out");
+  const status = $("status"), note = $("note"), suggest = $("suggest");
+  let wikiSell = null; // "chugging along" price from the wiki when base value is unknown
+  let item = null;
+
+  const saved = (() => { try { return localStorage.getItem("sell:market"); } catch (e) { return null; } })();
+  for (const m of W.MARKETS) market.add(new Option(m.label, m.id, false, m.id === (saved || "chugging")));
+  market.addEventListener("change", () => { try { localStorage.setItem("sell:market", market.value); } catch (e) {} render(); });
+
+  const fmt = (n) => n.toLocaleString("en-US");
+
+  function render() {
+    const n = Math.max(1, Math.floor(Number(qty.value) || 1));
+    const b = Number(base.value);
+    out.textContent = "";
+    note.textContent = "";
+    if (!(b > 0) && wikiSell == null) {
+      const tr = out.insertRow(); const td = tr.insertCell(); td.colSpan = 3; td.className = "muted";
+      td.textContent = "Pick an item or type its value to see prices.";
+      return;
+    }
+    for (const m of W.MARKETS) {
+      const each = b > 0 ? W.sellPrice(b, m.mult) : Math.ceil(Math.round(wikiSell * m.mult * 1e6) / 1e6);
+      const tr = out.insertRow();
+      if (m.id === market.value) tr.className = "best";
+      tr.insertCell().textContent = m.label + (m.id === market.value ? " (today)" : "");
+      const c1 = tr.insertCell(); c1.className = "num"; c1.textContent = fmt(each);
+      const c2 = tr.insertCell(); c2.className = "num"; c2.textContent = fmt(each * n);
+    }
+    if (!(b > 0)) note.textContent = "Worked out from the wiki's listed sell price, so prices other than \"chugging along\" can be off by 1. Type the item value for exact numbers.";
+  }
+
+  // ---- item search on the wiki -------------------------------------------
+  let timer = 0, seq = 0;
+  q.addEventListener("input", () => {
+    clearTimeout(timer);
+    const text = q.value.trim();
+    if (text.length < 2) { suggest.hidden = true; return; }
+    timer = setTimeout(() => search(text), 250);
+  });
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" && !suggest.hidden) { e.preventDefault(); suggest.querySelector("button")?.focus(); }
+    if (e.key === "Enter") { e.preventDefault(); const first = suggest.querySelector("button"); if (first) first.click(); else pick(q.value.trim()); }
+    if (e.key === "Escape") suggest.hidden = true;
+  });
+  suggest.addEventListener("keydown", (e) => {
+    const btns = [...suggest.querySelectorAll("button")], i = btns.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); btns[Math.min(i + 1, btns.length - 1)]?.focus(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); (i <= 0 ? q : btns[i - 1]).focus(); }
+    if (e.key === "Escape") { suggest.hidden = true; q.focus(); }
+  });
+  document.addEventListener("click", (e) => { if (!suggest.contains(e.target) && e.target !== q) suggest.hidden = true; });
+
+  async function search(text) {
+    const my = ++seq;
+    try {
+      const r = await W.api({ action: "query", list: "prefixsearch", pssearch: text, psnamespace: "0", pslimit: "8" });
+      if (my !== seq) return;
+      const hits = (r.query && r.query.prefixsearch) || [];
+      suggest.textContent = "";
+      for (const h of hits) {
+        const li = document.createElement("li"); li.setAttribute("role", "option");
+        const b = document.createElement("button"); b.type = "button"; b.textContent = h.title;
+        b.addEventListener("click", () => pick(h.title));
+        li.append(b); suggest.append(li);
+      }
+      suggest.hidden = !hits.length;
+    } catch (e) {
+      status.innerHTML = ""; status.append(Object.assign(document.createElement("span"), { className: "err", textContent: "Couldn't reach the wiki. You can still type the item value." }));
+    }
+  }
+
+  async function pick(title) {
+    if (!title) return;
+    suggest.hidden = true; q.value = title;
+    status.textContent = "Looking up " + title + " on the wiki…";
+    try {
+      const r = await W.api({ action: "query", prop: "revisions", rvprop: "content", rvslots: "main", redirects: "1", titles: title });
+      const page = r.query && r.query.pages && r.query.pages[0];
+      if (!page || page.missing || !page.revisions) { status.textContent = "The wiki has no page called " + title + ". Type the item value instead."; return; }
+      const text = page.revisions[0].slots.main.content || "";
+      const sell = W.num(W.field(text, "sell"));
+      item = page.title;
+      status.textContent = "";
+      const a = Object.assign(document.createElement("a"), { href: W.pageUrl(page.title), textContent: page.title, target: "_blank", rel: "noopener" });
+      if (sell == null) {
+        wikiSell = null;
+        status.append(a, " has no sell price on the wiki yet. Type its value from your inventory.");
+      } else {
+        wikiSell = sell; base.value = "";
+        status.append("The wiki lists ", a, " at " + fmt(sell) + " when the market is chugging along. Type its exact value for exact prices.");
+      }
+      render();
+    } catch (e) {
+      status.textContent = "Couldn't reach the wiki. You can still type the item value.";
+    }
+  }
+
+  base.addEventListener("input", render);
+  qty.addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+/* Shared look for every page: game-night navy, pixel headings. */
+:root {
+  --bg: #161c30; --panel: #1f2741; --panel-2: #262f4d; --line: #34406a;
+  --fg: #eef1fb; --muted: #9aa5c4; --on: #7ae35c; --mark: #ffc94a; --accent: #5b82e6; --bad: #ff8a7a;
+  --display: "Pixelify Sans", "Courier New", monospace;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
+a { color: #9db8ff; }
+.wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { font: 700 18px var(--display); color: var(--fg); text-decoration: none; letter-spacing: .02em; }
+.brand span { color: var(--mark); }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 14px; padding: 5px 10px; border-radius: 8px; }
+.nav a:hover, .nav a[aria-current="page"] { color: var(--fg); background: var(--panel); }
+h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-wrap: balance; }
+h2 { font: 700 19px/1.2 var(--display); margin: 0 0 8px; }
+.lede { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.muted { color: var(--muted); font-size: 13.5px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+.field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 160px; min-width: 0; }
+.field label { font-size: 13px; color: var(--muted); font-weight: 600; }
+input, select { font: 15px var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 9px; padding: 9px 11px; width: 100%; min-width: 0; }
+input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+.btn { font: 600 14px var(--body); color: var(--fg); background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 9px; padding: 9px 13px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-size: 13px; font-weight: 600; }
+td.num, th.num { text-align: right; }
+tr.best td { color: var(--mark); font-weight: 600; }
+.suggest { list-style: none; margin: 4px 0 0; padding: 4px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; }
+.suggest li button { all: unset; display: block; width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: 7px; cursor: pointer; }
+.suggest li button:hover, .suggest li button:focus-visible { background: var(--line); }
+.tag { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); margin: 1px 2px 1px 0; }
+.err { color: var(--bad); }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.tool { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--fg); }
+.tool:hover { border-color: var(--accent); }
+.tool .ico { font: 700 26px var(--display); color: var(--mark); }
+.tool p { margin: 0; color: var(--muted); font-size: 14px; }
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+footer p { margin: 0 0 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

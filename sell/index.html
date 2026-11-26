@@ -133,9 +133,14 @@
   async function search(text) {
     const my = ++seq;
     try {
-      const r = await W.api({ action: "query", list: "prefixsearch", pssearch: text, psnamespace: "0", pslimit: "8" });
+      // Wiki titles are case-sensitive after the first letter, so also try Title Case and a full-text search.
+      const tc = text.toLowerCase().replace(/\S+/g, (w) => w[0].toUpperCase() + w.slice(1));
+      const res = await Promise.allSettled([...new Set([text, tc])].map((t) => W.api({ action: "query", list: "prefixsearch", pssearch: t, psnamespace: "0", pslimit: "8" }))
+        .concat(W.api({ action: "query", list: "search", srsearch: text, srnamespace: "0", srlimit: "8", srprop: "" })));
       if (my !== seq) return;
-      const hits = (r.query && r.query.prefixsearch) || [];
+      const seenT = new Set(), hits = [];
+      for (const x of res) if (x.status === "fulfilled") for (const h of ((x.value.query || {}).prefixsearch || (x.value.query || {}).search || [])) if (!seenT.has(h.title)) { seenT.add(h.title); hits.push(h); }
+      hits.splice(8);
       suggest.textContent = "";
       for (const h of hits) {
         const li = document.createElement("li"); li.setAttribute("role", "option");

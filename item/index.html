@@ -83,6 +83,20 @@
     }
     if (my !== token) return;
     view.textContent = "";
+    if ((!page || page.missing || !page.revisions) && !show.retry) {
+      // Try a different capitalisation or a close match before giving up.
+      let titles = [];
+      try { titles = await findTitles(name); } catch (e) {}
+      if (my !== token) return;
+      const exact = titles.find((t) => W.norm(t) === W.norm(name));
+      if (exact && exact !== name) { show.retry = true; try { history.replaceState(null, "", "#" + encodeURIComponent(exact)); await show(exact); } finally { show.retry = false; } return; }
+      if (titles.length) {
+        view.textContent = "";
+        const ul = el("ul", null, ...titles.map((t) => el("li", null, el("a", { href: "#" + encodeURIComponent(t), textContent: t }))));
+        view.append(el("section", { className: "card" }, el("h1", { textContent: name }), el("p", { className: "muted", textContent: "No item by that exact name. Did you mean:" }), ul));
+        return;
+      }
+    }
     if (!page || page.missing || !page.revisions) {
       view.append(el("section", { className: "card" }, el("h1", { textContent: name }),
         el("p", { className: "muted", textContent: "The wiki doesn't have a page for this item yet." }),
@@ -150,6 +164,25 @@
     }).catch(() => { if (my === token) dropped.lastChild.textContent = "Couldn't load monsters from the wiki."; });
   }
 
+  // Wiki titles are case-sensitive after the first letter, so try a few spellings.
+  const titleCase = (t) => t.replace(/\S+/g, (w) => w[0].toUpperCase() + w.slice(1));
+  async function findTitles(text) {
+    const seen = new Map();
+    const add = (t) => { if (t && !seen.has(t)) seen.set(t, true); };
+    const tries = [...new Set([text, titleCase(text.toLowerCase())])];
+    const res = await Promise.allSettled([
+      ...tries.map((t) => W.api({ action: "query", list: "prefixsearch", pssearch: t, psnamespace: "0", pslimit: "8" })),
+      W.api({ action: "query", list: "search", srsearch: text, srnamespace: "0", srlimit: "8", srprop: "" }),
+    ]);
+    for (const r of res) {
+      if (r.status !== "fulfilled") continue;
+      const q = r.value.query || {};
+      (q.prefixsearch || q.search || []).forEach((h) => add(h.title));
+    }
+    const want = W.norm(text);
+    return [...seen.keys()].sort((a, b) => (W.norm(b) === want) - (W.norm(a) === want)).slice(0, 8);
+  }
+
   // ---- search box --------------------------------------------------------
   let timer = 0, seq = 0;
   q.addEventListener("input", () => {
@@ -159,10 +192,10 @@
     timer = setTimeout(async () => {
       const my = ++seq;
       try {
-        const r = await W.api({ action: "query", list: "prefixsearch", pssearch: text, psnamespace: "0", pslimit: "8" });
+        const titles = await findTitles(text);
         if (my !== seq) return;
         suggest.textContent = "";
-        for (const h of (r.query && r.query.prefixsearch) || []) {
+        for (const h of titles.map((title) => ({ title }))) {
           const b = el("button", { type: "button", textContent: h.title });
           b.addEventListener("click", () => go(h.title));
           suggest.append(el("li", { role: "option" }, b));

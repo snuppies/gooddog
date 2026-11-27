@@ -43,6 +43,23 @@
     <a class="card tool" href="monsters/"><span class="ico">☠</span><h2>Monster Guide</h2><p>HP, moves and drops for every Lonely Tower enemy</p></a>
     <a class="card tool" href="item/"><span class="ico">✦</span><h2>Item Lookup</h2><p>What an item is, what it sells for, and where to get it</p></a>
   </section>
+  <section class="card news" aria-label="New on the wiki">
+    <div class="news-head">
+      <h2>New on the wiki</h2>
+      <button type="button" class="btn" id="news-toggle" aria-expanded="false" aria-controls="news-body">Show spoilers</button>
+    </div>
+    <p class="muted" id="news-warn" style="margin:0">Monsters, fish and items added or changed on dogonline.wiki this week. Might spoil new content, so it's hidden until you ask.</p>
+    <div id="news-body" hidden></div>
+  </section>
+  <style>
+  .news-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .news-head h2 { margin: 0; }
+  #news-body { margin-top: 10px; display: flex; flex-direction: column; gap: 12px; }
+  .news-grp h3 { margin: 0 0 4px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .news-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 14px; }
+  .news-list li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .news-list span { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+  </style>
   <footer>
     <p>A fan-made site. Not affiliated with or endorsed by Dog Online.</p>
     <p>Item, fishing and monster data comes live from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>. These are calculators and guides only; nothing here plays the game for you.</p>
@@ -50,6 +67,72 @@
 </div>
 <script src="assets/eggs.js?v=20261127a"></script>
 <script src="assets/wiki.js?v=20261127a"></script>
+<script>
+(() => {
+  "use strict";
+  const W = window.DogWiki;
+  const btn = document.getElementById("news-toggle"), body = document.getElementById("news-body"), warn = document.getElementById("news-warn");
+  let loaded = false;
+  btn.addEventListener("click", () => {
+    const open = body.hidden;
+    body.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = open ? "Hide" : "Show spoilers";
+    warn.hidden = open;
+    if (open && !loaded) { loaded = true; load(); }
+  });
+  const ago = (ts) => {
+    const h = Math.round((Date.now() - Date.parse(ts)) / 36e5);
+    return h < 1 ? "just now" : h < 24 ? h + "h ago" : Math.round(h / 24) + "d ago";
+  };
+  const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids); return e; };
+  async function load() {
+    body.textContent = ""; body.append(el("p", { className: "muted", textContent: "Checking the wiki…" }));
+    try {
+      const since = new Date(Date.now() - 7 * 864e5).toISOString();
+      const r = await W.api({ action: "query", list: "recentchanges", rcnamespace: "0", rctype: "new|edit", rcshow: "!bot|!redirect",
+        rcprop: "title|timestamp", rclimit: "200", rcend: since });
+      const latest = new Map(), isNew = new Set();
+      for (const c of (r.query && r.query.recentchanges) || []) {
+        if (!latest.has(c.title)) latest.set(c.title, c.timestamp);
+        if (c.type === "new") isNew.add(c.title);
+      }
+      const titles = [...latest.keys()];
+      const kind = new Map();
+      for (let i = 0; i < titles.length; i += 50) {
+        const q = await W.api({ action: "query", prop: "categories", clcategories: "Category:Enemies|Category:Fish|Category:Items", cllimit: "max", titles: titles.slice(i, i + 50).join("|") });
+        for (const p of (q.query && q.query.pages) || []) {
+          const cats = (p.categories || []).map((c) => c.title);
+          const k = cats.includes("Category:Enemies") ? "monster" : cats.includes("Category:Fish") ? "fish" : cats.includes("Category:Items") ? "item" : null;
+          if (k) kind.set(p.title, k);
+        }
+      }
+      const href = { monster: (t) => "monsters/#q=" + encodeURIComponent(t), fish: (t) => "fish/#q=" + encodeURIComponent(t), item: (t) => "item/#" + encodeURIComponent(t) };
+      const label = { monster: "monster", fish: "fish", item: "item" };
+      body.textContent = "";
+      let any = false;
+      for (const [name, pick] of [["Brand new", (t) => isNew.has(t)], ["Updated", (t) => !isNew.has(t)]]) {
+        const list = titles.filter((t) => kind.has(t) && pick(t)).slice(0, 18);
+        if (!list.length) continue;
+        any = true;
+        const ul = el("ul", { className: "news-list" });
+        for (const t of list) ul.append(el("li", null, el("a", { href: href[kind.get(t)](t), textContent: t }), el("span", { textContent: label[kind.get(t)] + " · " + ago(latest.get(t)) })));
+        body.append(el("div", { className: "news-grp" }, el("h3", { textContent: name }), ul));
+      }
+      const other = titles.filter((t) => !kind.has(t)).slice(0, 10);
+      if (other.length) {
+        any = true;
+        const ul = el("ul", { className: "news-list" });
+        for (const t of other) ul.append(el("li", null, el("a", { href: W.pageUrl(t), target: "_blank", rel: "noopener", textContent: t }), el("span", { textContent: (isNew.has(t) ? "new · " : "") + ago(latest.get(t)) })));
+        body.append(el("div", { className: "news-grp" }, el("h3", { textContent: "Other wiki pages" }), ul));
+      }
+      if (!any) body.append(el("p", { className: "muted", textContent: "No new or changed monsters, fish or items this week." }));
+    } catch (e) {
+      body.textContent = ""; body.append(el("p", { className: "err", textContent: "Couldn't reach the wiki right now. Try again in a minute." }));
+      loaded = false;
+    }
+  }
+})();
+</script>
 <script src="assets/search.js?v=20261127a"></script>
 </body>
 </html>

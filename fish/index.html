@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://gooddog.cc/fish/">
 <title>Dog Online Fish Finder: Where to Catch Every Fish · Good Dog</title>
 <meta name="description" content="Find where to catch any fish in Dog Online: spot, bait, rod, time of day and weather.">
-<link rel="stylesheet" href="../assets/site.css?v=20261127d">
+<link rel="stylesheet" href="../assets/site.css?v=20261127e">
 <style>
 .fish { display: grid; grid-template-columns: 48px 1fr; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .fish:last-child { border-bottom: 0; }
@@ -67,7 +67,7 @@
     <p>Item, fishing and monster data comes live from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>
   </footer>
 </div>
-<script src="../assets/wiki.js?v=20261127d"></script>
+<script src="../assets/wiki.js?v=20261127e"></script>
 <script>
 (() => {
   "use strict";
@@ -84,28 +84,15 @@
     list.textContent = "";
     if (force) { try { Object.keys(localStorage).filter((k) => k.startsWith("dw:")).forEach((k) => localStorage.removeItem(k)); } catch (e) {} }
     try {
-      // 1. Every page that uses the FishingRow template is a fishing spot.
-      const spots = [];
-      let cont = {};
-      do {
-        const r = await W.api(Object.assign({ action: "query", list: "embeddedin", eititle: "Template:FishingRow", einamespace: "0", eilimit: "max" }, cont));
-        for (const p of (r.query && r.query.embeddedin) || []) spots.push(p.title);
-        cont = r.continue || null;
-      } while (cont);
-      // 2. Read those pages, 50 at a time, and collect their rows.
+      // 1–2. Every FishingRow on every fishing spot page.
+      const { spots, rows } = await W.loadFishing();
       const byFish = new Map();
-      for (let i = 0; i < spots.length; i += 50) {
-        const r = await W.api({ action: "query", prop: "revisions", rvprop: "content", rvslots: "main", titles: spots.slice(i, i + 50).join("|") });
-        for (const page of (r.query && r.query.pages) || []) {
-          if (!page.revisions) continue;
-          for (const row of W.parseFishingRows(page.revisions[0].slots.main.content)) {
-            const key = W.norm(row.name);
-            if (!byFish.has(key)) byFish.set(key, { name: row.name, file: row.file, isFish: false, ways: [] });
-            const way = { spot: page.title, bait: row.bait, tool: row.tool, timeOfDay: row.timeOfDay, weather: row.weather };
-            const f = byFish.get(key);
-            if (!f.ways.some((w) => JSON.stringify(w) === JSON.stringify(way))) f.ways.push(way);
-          }
-        }
+      for (const row of rows) {
+        const key = W.norm(row.name);
+        if (!byFish.has(key)) byFish.set(key, { name: row.name, file: row.file, isFish: false, ways: [] });
+        const way = { spot: row.spot, bait: row.bait, tool: row.tool, timeOfDay: row.timeOfDay, weather: row.weather };
+        const f = byFish.get(key);
+        if (!f.ways.some((w) => JSON.stringify(w) === JSON.stringify(way))) f.ways.push(way);
       }
       // 3. Mark which catches are real fish (wiki "Fish" category).
       const names = [...byFish.values()].map((f) => f.name);
@@ -201,7 +188,7 @@
   load(false);
 })();
 </script>
-<script src="../assets/eggs.js?v=20261127d"></script>
-<script src="../assets/search.js?v=20261127d"></script>
+<script src="../assets/eggs.js?v=20261127e"></script>
+<script src="../assets/search.js?v=20261127e"></script>
 </body>
 </html>

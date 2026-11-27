@@ -68,6 +68,26 @@
     return rows;
   }
 
+  // Every FishingRow on the wiki, with the spot (page) it's on.
+  async function loadFishing() {
+    const spots = [];
+    let cont = {};
+    do {
+      const r = await api(Object.assign({ action: "query", list: "embeddedin", eititle: "Template:FishingRow", einamespace: "0", eilimit: "max" }, cont));
+      for (const p of (r.query && r.query.embeddedin) || []) spots.push(p.title);
+      cont = r.continue || null;
+    } while (cont);
+    const rows = [];
+    for (let i = 0; i < spots.length; i += 50) {
+      const r = await api({ action: "query", prop: "revisions", rvprop: "content", rvslots: "main", titles: spots.slice(i, i + 50).join("|") });
+      for (const page of (r.query && r.query.pages) || []) {
+        if (!page.revisions) continue;
+        for (const row of parseFishingRows(page.revisions[0].slots.main.content)) rows.push(Object.assign({ spot: page.title }, row));
+      }
+    }
+    return { spots, rows };
+  }
+
   // ---- Lonely Tower enemies ({{Enemy Info}} pages) -------------------------
   function cleanWiki(t, title) {
     return String(t || "")
@@ -274,7 +294,7 @@
   ];
   function sellPrice(base, mult) { return Math.ceil(Math.round(base * 0.7 * mult * 1e6) / 1e6); }
 
-  const api_ = { WIKI, api, pageUrl, fileUrl, num, field, norm, fileToName, splitList, parseFishingRows, parseEnemy, cleanWiki, spoilerNodes, makeSpoiler, plain, templateFields, loadEnemies, parseObtained, itemHref, MARKETS, sellPrice };
+  const api_ = { WIKI, api, pageUrl, fileUrl, num, field, norm, fileToName, splitList, parseFishingRows, loadFishing, parseEnemy, cleanWiki, spoilerNodes, makeSpoiler, plain, templateFields, loadEnemies, parseObtained, itemHref, MARKETS, sellPrice };
   if (typeof module !== "undefined" && module.exports) module.exports = api_;
   else root.DogWiki = api_;
 })(typeof globalThis !== "undefined" ? globalThis : this);

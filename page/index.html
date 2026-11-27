@@ -8,7 +8,7 @@
 <title>Wiki page · Good Dog</title>
 <meta name="description" content="Dog Online wiki pages, shown on Good Dog.">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="../assets/site.css?v=20261127e">
+<link rel="stylesheet" href="../assets/site.css?v=20261127f">
 <style>
 #view { display: flex; flex-direction: column; gap: 14px; }
 .wikibody { line-height: 1.6; overflow-wrap: anywhere; }
@@ -47,7 +47,7 @@
     <p>Item, fishing and monster data comes live from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>
   </footer>
 </div>
-<script src="../assets/wiki.js?v=20261127e"></script>
+<script src="../assets/wiki.js?v=20261127f"></script>
 <script>
 (() => {
   "use strict";
@@ -107,6 +107,35 @@
     return out;
   }
 
+  // The wiki's own "help edit this page" boxes (under construction, stubs, needs work…)
+  // don't belong here: we aren't the wiki.
+  const NOTICE = /anyone can help by|pardon our dust|under construction|work in progress|this (page|article|section) (is a stub|is incomplete|needs)|you can help (the wiki )?by|help (us )?by (editing|expanding|adding)|needs? (more )?(info|information|images|pictures|cleanup|expanding)/i;
+  function dropNotices(root) {
+    root.querySelectorAll(".ambox, .mbox, .messagebox, .notice, .stub, .metadata, .mw-message-box").forEach((n) => n.remove());
+    // A box with an "edit this page" link or notice wording: remove its outermost wrapper
+    // that holds nothing else.
+    const hits = [...root.querySelectorAll('a[href*="action=edit"], a[href*="veaction=edit"]')];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let t; (t = walker.nextNode());) if (NOTICE.test(t.textContent)) hits.push(t.parentElement);
+    for (const h of hits) {
+      if (!h || !h.isConnected) continue;
+      let box = h.closest("table, div, p, dl, center") || h;
+      while (box.parentElement && box.parentElement !== root && !box.parentElement.matches("body") &&
+        box.parentElement.textContent.trim() === box.textContent.trim()) box = box.parentElement;
+      box.remove();
+    }
+    // Headings left with nothing under them (e.g. a "Bugs" section that was only a notice).
+    const heads = [...root.querySelectorAll("h2, h3, h4")];
+    for (const h of heads.reverse()) {
+      const lvl = +h.tagName[1];
+      const wrap = h.parentElement && h.parentElement.classList.contains("mw-heading") ? h.parentElement : h;
+      let n = wrap.nextElementSibling;
+      while (n && !n.textContent.trim() && !n.querySelector("img")) n = n.nextElementSibling;
+      const nh = n && (n.matches("h2, h3, h4") ? n : n.classList.contains("mw-heading") ? n.querySelector("h2, h3, h4") : null);
+      if (!n || (nh && +nh.tagName[1] <= lvl)) wrap.remove();
+    }
+  }
+
   let token = 0;
   async function show(title) {
     const my = ++token;
@@ -133,6 +162,7 @@
     document.title = real + " · Good Dog";
     const html = typeof p.text === "string" ? p.text : (p.text && p.text["*"]) || "";
     const doc = new DOMParser().parseFromString(html, "text/html");
+    dropNotices(doc.body);
     const body = clean(doc.body, el("div", { className: "wikibody" }));
     view.textContent = "";
     view.append(el("section", { className: "card" }, el("h1", { textContent: real }), body,
@@ -149,7 +179,7 @@
   fromHash();
 })();
 </script>
-<script src="../assets/eggs.js?v=20261127e"></script>
-<script src="../assets/search.js?v=20261127e"></script>
+<script src="../assets/eggs.js?v=20261127f"></script>
+<script src="../assets/search.js?v=20261127f"></script>
 </body>
 </html>

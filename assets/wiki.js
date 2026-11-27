@@ -92,6 +92,7 @@
   function cleanWiki(t, title) {
     return String(t || "")
       .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/\{\{\s*(stub|wip|under ?construction|construction|cleanup|incomplete|expand|needs[^|{}]*)\s*(\|[^{}]*)?\}\}/gi, "")
       .replace(/\{\{\s*[Ss]poiler\s*\|([^{}|]*)(?:\|[^{}]*)?\}\}/g, "\u0001$1\u0002")
       .replace(/<ref[^>]*\/>|<ref[^>]*>[\s\S]*?<\/ref>/gi, "")
       .replace(/\{\{PAGENAME\}\}/g, title || "")

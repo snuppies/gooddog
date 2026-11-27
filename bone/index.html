@@ -133,11 +133,13 @@
     { group: "Long blocks (3 sq)", items: [{ len: 3, h: true }, { len: 3, h: false }] },
     { group: "Rock (stays put)", items: [{ len: 1, h: true, wall: true }] },
   ];
+  // In-game puzzle, 2026-11-27.
   const SAMPLE = [
     { r: 2, c: 1, len: 2, h: true, bone: true },
-    { r: 0, c: 0, len: 2, h: true }, { r: 1, c: 5, len: 2, h: false }, { r: 1, c: 0, len: 3, h: false },
-    { r: 1, c: 3, len: 3, h: false }, { r: 4, c: 0, len: 2, h: false }, { r: 4, c: 3, len: 2, h: true },
-    { r: 5, c: 1, len: 2, h: true }, { r: 3, c: 5, len: 2, h: false }, { r: 0, c: 2, len: 1, h: true, wall: true },
+    { r: 0, c: 0, len: 3, h: true }, { r: 0, c: 3, len: 3, h: false }, { r: 0, c: 5, len: 2, h: false },
+    { r: 1, c: 0, len: 2, h: false }, { r: 2, c: 4, len: 2, h: false }, { r: 2, c: 5, len: 2, h: false },
+    { r: 3, c: 0, len: 2, h: true }, { r: 3, c: 2, len: 2, h: false }, { r: 4, c: 3, len: 3, h: true },
+    { r: 4, c: 0, len: 2, h: false }, { r: 5, c: 1, len: 2, h: true }, { r: 5, c: 3, len: 2, h: true },
   ];
 
   let pieces = [], mode = "edit", solution = null, pos = 0, armed = null;

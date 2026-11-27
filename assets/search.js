@@ -98,7 +98,7 @@
     else {
       const groups = { monster: ["Monsters", (t) => ROOT + "monsters/#q=" + encodeURIComponent(t), "Monster Guide"],
         fish: ["Fish", (t) => ROOT + "fish/#q=" + encodeURIComponent(t), "Fish Finder"],
-        item: ["Items", (t) => ROOT + "item/#" + encodeURIComponent(t), ""] };
+        item: ["Items & wiki pages", (t) => ROOT + "page/#" + encodeURIComponent(t), ""] };
       for (const k of ["monster", "fish", "item"]) {
         const list = hits.filter(([, kk]) => kk === k);
         if (!list.length) continue;

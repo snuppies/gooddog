@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<title>Wiki page · Good Dog</title>
+<meta name="description" content="Dog Online wiki pages, shown on Good Dog.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../assets/site.css?v=20261127b">
+<style>
+#view { display: flex; flex-direction: column; gap: 14px; }
+.wikibody { line-height: 1.6; overflow-wrap: anywhere; }
+.wikibody h2, .wikibody h3, .wikibody h4 { font-family: var(--display); margin: 18px 0 6px; }
+.wikibody h2 { font-size: 20px; } .wikibody h3 { font-size: 17px; } .wikibody h4 { font-size: 15px; }
+.wikibody p { margin: 0 0 10px; }
+.wikibody ul, .wikibody ol { margin: 0 0 10px; padding-left: 22px; }
+.wikibody img { max-width: 100%; height: auto; image-rendering: pixelated; vertical-align: middle; }
+.wikibody .tablewrap { overflow-x: auto; margin: 0 0 12px; }
+.wikibody table { font-size: 14px; min-width: 60%; }
+.wikibody th { color: var(--fg); background: var(--panel-2); }
+.wikibody figure { margin: 8px 0; }
+.wikibody figcaption { font-size: 13px; color: var(--muted); }
+.wikibody blockquote { margin: 0 0 10px; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
+.wikibody .thumb, .wikibody .floatright, .wikibody .tright { float: right; margin: 0 0 8px 12px; max-width: 45%; }
+.credit { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../"><picture><source srcset="../assets/logo-sm.png" media="(prefers-reduced-motion: reduce)"><img src="../assets/logo-sm.webp" width="240" height="126" alt="Good Dog"></picture></a>
+    <nav class="nav" aria-label="Tools">
+      <a href="../temple/">Temple</a>
+      <a href="../bone/">Golden Bone</a>
+      <a href="../sell/">Sell prices</a>
+      <a href="../fish/">Fish finder</a>
+      <a href="../monsters/">Monsters</a>
+      <a href="../item/">Items</a>
+    </nav>
+  </header>
+  <div id="view" aria-live="polite"><p class="muted">Loading…</p></div>
+  <footer>
+    <p>A fan-made site. Not affiliated with or endorsed by Dog Online.</p>
+    <p>Item, fishing and monster data comes live from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>. These are calculators and guides only; nothing here plays the game for you.</p>
+  </footer>
+</div>
+<script src="../assets/wiki.js?v=20261127b"></script>
+<script>
+(() => {
+  "use strict";
+  const W = window.DogWiki;
+  const view = document.getElementById("view");
+  const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids.filter((k) => k != null && k !== "")); return e; };
+
+  // Only these tags and attributes from the wiki's HTML are kept; everything else is unwrapped or dropped.
+  const KEEP = new Set(["p", "br", "hr", "h2", "h3", "h4", "h5", "ul", "ol", "li", "dl", "dt", "dd", "b", "strong", "i", "em", "u", "s", "small", "sup", "sub", "code", "pre",
+    "blockquote", "table", "thead", "tbody", "tfoot", "tr", "th", "td", "caption", "a", "img", "figure", "figcaption", "span", "div", "center"]);
+  const DROP = new Set(["script", "style", "link", "meta", "iframe", "object", "embed", "form", "input", "button", "select", "textarea", "noscript", "svg", "math", "audio", "video", "source"]);
+  const ATTRS = { a: ["href", "title"], img: ["src", "alt", "width", "height", "srcset"], td: ["colspan", "rowspan"], th: ["colspan", "rowspan"] };
+  const routeHref = (title) => "#" + encodeURIComponent(title);
+
+  function wikiTitleFromHref(href) {
+    try {
+      const u = new URL(href, W.WIKI);
+      if (u.origin !== new URL(W.WIKI).origin) return null;
+      let t = null;
+      if (u.pathname.startsWith("/wiki/")) t = decodeURIComponent(u.pathname.slice(6));
+      else if (u.searchParams.get("title")) t = u.searchParams.get("title");
+      if (!t || /^(File|Special|Category|Template|User|Talk|MediaWiki|Help|Module)( talk)?:/i.test(t)) return null;
+      return t.replace(/_/g, " ");
+    } catch (e) { return null; }
+  }
+  function clean(node, out) {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === 3) { out.append(child.textContent); continue; }
+      if (child.nodeType !== 1) continue;
+      const tag = child.tagName.toLowerCase();
+      if (DROP.has(tag) || child.classList.contains("mw-editsection") || child.id === "toc" || child.classList.contains("toc") || child.classList.contains("mw-empty-elt")) continue;
+      if (!KEEP.has(tag)) { clean(child, out); continue; }
+      const copy = document.createElement(tag);
+      for (const a of ATTRS[tag] || []) {
+        const v = child.getAttribute(a);
+        if (v == null) continue;
+        if (a === "href") {
+          const title = wikiTitleFromHref(v);
+          if (title) copy.setAttribute("href", routeHref(title));
+          else if (/^https?:/i.test(new URL(v, W.WIKI).protocol)) { copy.setAttribute("href", new URL(v, W.WIKI).href); copy.target = "_blank"; copy.rel = "noopener"; }
+        } else if (a === "src" || a === "srcset") {
+          const fixed = a === "src" ? new URL(v, W.WIKI).href : v.split(",").map((part) => { const [u, d] = part.trim().split(/\s+/); return new URL(u, W.WIKI).href + (d ? " " + d : ""); }).join(", ");
+          if (/^https:/i.test(fixed)) copy.setAttribute(a, fixed);
+        } else copy.setAttribute(a, v);
+      }
+      if (tag === "img") copy.loading = "lazy";
+      if (/\b(thumb|floatright|tright)\b/.test(child.className)) copy.className = "thumb";
+      clean(child, copy);
+      if (tag === "table") { out.append(el("div", { className: "tablewrap" }, copy)); continue; }
+      out.append(copy);
+    }
+    return out;
+  }
+
+  let token = 0;
+  async function show(title) {
+    const my = ++token;
+    view.textContent = ""; view.append(el("p", { className: "muted", textContent: "Loading " + title + " from the wiki…" }));
+    let r;
+    try { r = await W.api({ action: "parse", page: title, prop: "text|displaytitle|categories|templates", redirects: "1", disablelimitreport: "1", disableeditsection: "1" }); }
+    catch (e) {
+      if (my !== token) return;
+      view.textContent = "";
+      const missing = /doesn't exist|missingtitle/i.test(e.message);
+      view.append(el("section", { className: "card" }, el("h1", { textContent: title }),
+        el("p", { className: missing ? "muted" : "err", textContent: missing ? "The wiki doesn't have a page by this name." : "Couldn't reach the wiki (" + e.message + "). Try again in a minute." })));
+      return;
+    }
+    if (my !== token) return;
+    const p = r.parse || {};
+    const real = p.title || title;
+    const cats = (p.categories || []).map((c) => (c.category || c["*"] || "").replace(/_/g, " "));
+    const tpls = (p.templates || []).map((t) => t.title || t["*"] || "");
+    // Monsters, fish and items have better pages on this site.
+    if (cats.includes("Enemies")) { location.replace("../monsters/#q=" + encodeURIComponent(real)); return; }
+    if (cats.includes("Fish")) { location.replace("../fish/#q=" + encodeURIComponent(real)); return; }
+    if (tpls.includes("Template:Item Info")) { location.replace("../item/#" + encodeURIComponent(real)); return; }
+    document.title = real + " · Good Dog";
+    const html = typeof p.text === "string" ? p.text : (p.text && p.text["*"]) || "";
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const body = clean(doc.body, el("div", { className: "wikibody" }));
+    view.textContent = "";
+    view.append(el("section", { className: "card" }, el("h1", { textContent: real }), body,
+      el("p", { className: "credit" }, "From ", el("a", { href: W.pageUrl(real), target: "_blank", rel: "noopener", textContent: "dogonline.wiki/" + real }),
+        ", written by the wiki's volunteers. See the original for edit history and licence.")));
+  }
+
+  function fromHash() {
+    const t = decodeURIComponent(location.hash.slice(1)).trim();
+    if (!t) { view.textContent = ""; view.append(el("section", { className: "card" }, el("h1", { textContent: "Wiki pages" }), el("p", { className: "muted", textContent: "Use the search bar at the top, or open a page from the New on the wiki box on the home page." }))); return; }
+    show(t); window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+})();
+</script>
+<script src="../assets/eggs.js?v=20261127b"></script>
+<script src="../assets/search.js?v=20261127b"></script>
+</body>
+</html>

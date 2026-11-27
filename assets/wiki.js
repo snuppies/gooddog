@@ -72,6 +72,7 @@
   function cleanWiki(t, title) {
     return String(t || "")
       .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/\{\{\s*[Ss]poiler\s*\|([^{}|]*)(?:\|[^{}]*)?\}\}/g, "\u0001$1\u0002")
       .replace(/<ref[^>]*\/>|<ref[^>]*>[\s\S]*?<\/ref>/gi, "")
       .replace(/\{\{PAGENAME\}\}/g, title || "")
       .replace(/<br\s*\/?>/gi, "\n")
@@ -218,6 +219,52 @@
   // Link to our own item page.
   function itemHref(name, base) { return (base || "../") + "item/#" + encodeURIComponent(name); }
 
+
+  // Text that may hold spoiler markers (from cleanWiki) -> nodes with tap-to-reveal spoilers.
+  function spoilerNodes(text) {
+    const frag = document.createDocumentFragment();
+    String(text || "").split(/(\u0001[^\u0002]*\u0002)/).forEach((part) => {
+      if (!part) return;
+      if (part[0] === "\u0001") frag.append(makeSpoiler(document.createTextNode(part.slice(1, -1)), true));
+      else frag.append(part);
+    });
+    return frag;
+  }
+  function makeSpoiler(content, inline) {
+    ensureSpoilerCss();
+    if (inline) {
+      const s = document.createElement("span");
+      s.className = "gd-spoiler"; s.tabIndex = 0; s.setAttribute("role", "button");
+      s.setAttribute("aria-label", "Spoiler, tap to reveal"); s.title = "Spoiler: tap to reveal";
+      s.append(content);
+      const reveal = () => { s.classList.add("shown"); s.removeAttribute("role"); s.removeAttribute("aria-label"); s.title = ""; };
+      s.addEventListener("click", (e) => { if (!s.classList.contains("shown")) { e.preventDefault(); reveal(); } });
+      s.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !s.classList.contains("shown")) { e.preventDefault(); reveal(); } });
+      return s;
+    }
+    const box = document.createElement("div"); box.className = "gd-spoiler-block";
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn"; btn.textContent = "Show spoiler";
+    const inner = document.createElement("div"); inner.hidden = true; inner.append(content);
+    btn.addEventListener("click", () => { inner.hidden = !inner.hidden; btn.textContent = inner.hidden ? "Show spoiler" : "Hide spoiler"; });
+    box.append(btn, inner);
+    return box;
+  }
+  let spoilerCss = false;
+  function ensureSpoilerCss() {
+    if (spoilerCss || typeof document === "undefined") return;
+    spoilerCss = true;
+    const st = document.createElement("style");
+    st.textContent = `.gd-spoiler { background: var(--fg, #eef1fb); color: transparent; border-radius: 4px; cursor: pointer; padding: 0 3px; transition: background .15s, color .15s; }
+    .gd-spoiler * { visibility: hidden; }
+    .gd-spoiler:hover:not(.shown) { background: var(--muted, #9aa5c4); }
+    .gd-spoiler.shown { background: var(--panel-2, #262f4d); color: inherit; cursor: auto; }
+    .gd-spoiler.shown * { visibility: visible; }
+    .gd-spoiler-block { margin: 6px 0 10px; padding: 8px 10px; border: 1px dashed var(--line, #34406a); border-radius: 10px; }
+    .gd-spoiler-block > div { margin-top: 8px; }`;
+    document.head.append(st);
+  }
+  const plain = (t) => String(t || "").replace(/[\u0001\u0002]/g, "");
+
   // Auction House: sell = ceil(base value × 0.7 × market). Matches 320/320 live items.
   const MARKETS = [
     { id: "slump", label: "In a slump", mult: 0.9 },
@@ -227,7 +274,7 @@
   ];
   function sellPrice(base, mult) { return Math.ceil(Math.round(base * 0.7 * mult * 1e6) / 1e6); }
 
-  const api_ = { WIKI, api, pageUrl, fileUrl, num, field, norm, fileToName, splitList, parseFishingRows, parseEnemy, cleanWiki, templateFields, loadEnemies, parseObtained, itemHref, MARKETS, sellPrice };
+  const api_ = { WIKI, api, pageUrl, fileUrl, num, field, norm, fileToName, splitList, parseFishingRows, parseEnemy, cleanWiki, spoilerNodes, makeSpoiler, plain, templateFields, loadEnemies, parseObtained, itemHref, MARKETS, sellPrice };
   if (typeof module !== "undefined" && module.exports) module.exports = api_;
   else root.DogWiki = api_;
 })(typeof globalThis !== "undefined" ? globalThis : this);

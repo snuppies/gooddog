@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://gooddog.cc/monsters/">
 <title>Dog Online Monster Guide: Lonely Tower Enemies · Good Dog</title>
 <meta name="description" content="Every Lonely Tower enemy in Dog Online: HP, type, floors, moves, drops and tips.">
-<link rel="stylesheet" href="../assets/site.css?v=20261127b">
+<link rel="stylesheet" href="../assets/site.css?v=20261127c">
 <style>
 .mon { border-bottom: 1px solid var(--line); }
 .mon:last-child { border-bottom: 0; }
@@ -84,7 +84,7 @@
     <p>Item, fishing and monster data comes live from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>. These are calculators and guides only; nothing here plays the game for you.</p>
   </footer>
 </div>
-<script src="../assets/wiki.js?v=20261127b"></script>
+<script src="../assets/wiki.js?v=20261127c"></script>
 <script>
 (() => {
   "use strict";
@@ -140,7 +140,7 @@
   }
 
   function card(e, text, open) {
-    const img = el("img", { src: W.fileUrl(e.image || ("Enemy " + e.name + ".png")), alt: e.alt || "", loading: "lazy", width: 56, height: 56 });
+    const img = el("img", { src: W.fileUrl(e.image || ("Enemy " + e.name + ".png")), alt: W.plain(e.alt || ""), loading: "lazy", width: 56, height: 56 });
     img.addEventListener("error", () => { img.style.visibility = "hidden"; }, { once: true });
     const name = el("h3", null, e.name, e.boss ? el("span", { className: "tag boss", textContent: "Boss" }) : null, el("span", { className: "chev", textContent: "›" }));
     const stats = el("div", { className: "stats" },
@@ -150,10 +150,10 @@
     const hp = el("div", { className: "hp" }, e.hp != null ? String(e.hp) : "?", el("small", { textContent: "HP" }));
     const sum = el("summary", null, img, name, hp, stats);
     const body = el("div", { className: "body" });
-    if (e.description) body.append(el("p", { textContent: e.description }));
+    if (e.description) body.append(el("p", null, W.spoilerNodes(e.description)));
     if (e.moves.length) {
       const tb = el("tbody");
-      for (const m of e.moves) tb.append(el("tr", null, el("td", { textContent: m.say }), el("td", { textContent: m.effect || "—" })));
+      for (const m of e.moves) tb.append(el("tr", null, el("td", null, W.spoilerNodes(m.say)), el("td", null, m.effect ? W.spoilerNodes(m.effect) : "—")));
       body.append(el("div", null, el("h4", { textContent: "Moves" }), el("table", { className: "moves" }, el("thead", null, el("tr", null, el("th", { textContent: "It says" }), el("th", { textContent: "What happens" }))), tb)));
     }
     if (e.drops.length) {
@@ -161,7 +161,7 @@
       for (const d of e.drops) grid.append(el("a", { className: "drop" + (text && W.norm(d.item).includes(text) ? " hit" : ""), href: W.itemHref(d.item) }, el("span", { textContent: d.item }), el("span", { textContent: d.rarity })));
       body.append(el("div", null, el("h4", { textContent: "Drops" }), grid));
     }
-    if (e.strategy) body.append(el("div", null, el("h4", { textContent: "Tips" }), el("p", { textContent: e.strategy })));
+    if (e.strategy) body.append(el("div", null, el("h4", { textContent: "Tips" }), el("p", null, W.spoilerNodes(e.strategy))));
     body.append(el("a", { href: W.pageUrl(e.name), target: "_blank", rel: "noopener", textContent: "Full page on dogonline.wiki →" }));
     const d = el("details", { className: "mon" }, sum, body);
     d.open = open;
@@ -192,7 +192,7 @@
   load(false);
 })();
 </script>
-<script src="../assets/eggs.js?v=20261127b"></script>
-<script src="../assets/search.js?v=20261127b"></script>
+<script src="../assets/eggs.js?v=20261127c"></script>
+<script src="../assets/search.js?v=20261127c"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://gooddog.cc/dog/">
 <title>What's That Dog Wearing? · Good Dog</title>
 <meta name="description" content="Type a Dog Online dog's ID number to see every piece of clothing and accessory it's wearing, with links to each item.">
-<link rel="stylesheet" href="../assets/site.css?v=20261129c">
+<link rel="stylesheet" href="../assets/site.css?v=20261129d">
 <style>
 #view { display: flex; flex-direction: column; gap: 14px; }
 .outfit { list-style: none; margin: 10px 0 0; padding: 0; }
@@ -17,7 +17,10 @@
 .outfit img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; background: var(--panel-2); border-radius: 10px; }
 .outfit a { font-weight: 600; color: var(--fg); }
 .outfit .slot { display: block; font-size: 13px; color: var(--muted); }
-.dog-head h2 { margin: 0; font: 700 22px var(--display); }
+.dog-head h2, .dog-head h3 { margin: 0; font: 700 22px var(--display); }
+#spotlight { margin-top: 28px; }
+#spotlight > h2 { margin: 0 0 4px; font: 700 26px var(--display); }
+.spot-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; }
 </style>
 </head>
 <body>
@@ -52,13 +55,19 @@
   </form>
 
   <div id="view" aria-live="polite"></div>
+
+  <section id="spotlight" hidden>
+    <h2>Fashion Spotlight</h2>
+    <p class="lede">The dogs featured in the Fashion Spotlight on Dog Online's home page right now, and everything they're wearing.</p>
+    <div id="spotlight-dogs" class="spot-list"></div>
+  </section>
   <footer>
     <p>A fan-made site. Not affiliated with or endorsed by Dog Online. <a href="../about/">About this site</a>.</p>
-    <p>Outfits and item pictures are read from the dog's public page on dogonline.net when you search (kept for 15 minutes). Item names come from the game when the site has seen them, otherwise from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>
+    <p>Outfits and item pictures are read from the dog's public page on dogonline.net when you search (kept for 15 minutes), and the Fashion Spotlight from the game's home page (kept for an hour). Item names come from the game when the site has seen them, otherwise from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>
   </footer>
 </div>
-<script src="../assets/wiki.js?v=20261129c"></script>
-<script src="../assets/gamedata.js?v=20261129c"></script>
+<script src="../assets/wiki.js?v=20261129d"></script>
+<script src="../assets/gamedata.js?v=20261129d"></script>
 <script>
 (() => {
   "use strict";
@@ -182,6 +191,20 @@
   function fromHash() { const id = idFrom(decodeURIComponent(location.hash.slice(1))); if (id) show(id); }
   window.addEventListener("hashchange", fromHash);
   fromHash();
+
+  // The game's Fashion Spotlight dogs, at the bottom of the page.
+  async function spotlight() {
+    let r;
+    try {
+      const res = await fetch(LOOKUP + "/spotlight", { credentials: "omit" });
+      r = res.ok ? await res.json() : null;
+    } catch (e) { return; }
+    const dogs = r && Array.isArray(r.dogs) ? r.dogs.filter((d) => d && Array.isArray(d.worn)) : [];
+    if (!dogs.length) return;
+    $("spotlight-dogs").append(...dogs.map((d) => dogCard(d, null, "h3")));
+    $("spotlight").hidden = false;
+  }
+  spotlight();
 
   window.GoodDogOutfits = { dogCard, LOOKUP, el };
 })();

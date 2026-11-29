@@ -56,7 +56,8 @@ Calculators and guides only. Dog Online's rules ban bots and automation, so no t
 logs in to the game, clicks for you, or crawls the game's servers. The one exception to
 "the site never talks to the game" is the outfit lookup: when a visitor types a dog's number,
 the lookup service reads that one dog's public page (two small requests, then cached for
-15 minutes). It never logs in, never runs on a schedule, and never walks through dogs.
+15 minutes), and the Outfits page reads the game's Fashion Spotlight list (one request,
+cached for an hour). It never logs in, never runs on a schedule, and never walks through dogs.
 The game data file comes from the site owner's own play (what the game already showed
 them, plus the helper's optional, slow shop scan).
 

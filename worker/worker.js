@@ -1,6 +1,7 @@
 // Good Dog dog lookup: a tiny Cloudflare Worker.
 //
 // GET /dog/<id>           ->  { serial, name, breed, worn: [{ image, slot, x, y, name? }] }
+// GET /spotlight           ->  { dogs: [same shape as /dog] }  (the game's Fashion Spotlight, cached an hour)
 // GET /cosmetics           ->  [{ n: wiki page name, t: slot type, x, y, img }]  (from dogonline.wiki)
 // GET /img/cosmetics/...   ->  the game's own picture of a worn item
 //
@@ -18,6 +19,7 @@ const UA = "GoodDogFanSite/1.0 (+https://gooddog.cc/about/)";
 const WIKI_API = "https://dogonline.wiki/w/api.php";
 const INDEX_SECONDS = 24 * 3600;
 const IMG_SECONDS = 7 * 24 * 3600;
+const SPOTLIGHT_SECONDS = 3600;
 
 function cors(req) {
   const origin = req.headers.get("Origin");
@@ -56,6 +58,21 @@ async function lookup(id) {
     json: { dogUUID: dog.uuid, breedId: null, cosmeticIds: null },
     meta: { values: { breedId: ["undefined"], cosmeticIds: ["undefined"] }, v: 1 },
   });
+  const worn = wornFrom(layers);
+  // The dog's public page often lists items with their real names (gallery, item bank).
+  // Use those to name worn items exactly.
+  nameFrom(state, worn);
+
+  return {
+    serial: typeof dog.serial === "number" ? dog.serial : Number(id),
+    name: typeof dog.name === "string" ? dog.name.slice(0, 80) : null,
+    breed: typeof dog.breedName === "string" ? dog.breedName.slice(0, 80) : null,
+    worn,
+  };
+}
+
+// The game's picture layers -> the worn items (skips the dog's own body and face).
+function wornFrom(layers) {
   const worn = [];
   for (const l of Array.isArray(layers) ? layers : []) {
     const m = l && typeof l.image === "string" && /^cosmetics\/([a-z0-9_-]+)\/[\w\-.]+\.(png|gif|webp)$/i.exec(l.image);
@@ -68,8 +85,10 @@ async function lookup(id) {
       y: typeof o.y === "number" ? o.y : null,
     });
   }
-  // The dog's public page often lists items with their real names (gallery, item bank).
-  // Use those to name worn items exactly.
+  return worn;
+}
+
+function nameFrom(state, worn) {
   const names = {};
   (function collect(v, depth) {
     if (!v || typeof v !== "object" || depth > 6) return;
@@ -82,13 +101,22 @@ async function lookup(id) {
     for (const k of Object.keys(v)) if (v[k] && typeof v[k] === "object") collect(v[k], depth + 1);
   })(state, 0);
   for (const w of worn) if (names[w.image]) w.name = names[w.image];
+}
 
-  return {
-    serial: typeof dog.serial === "number" ? dog.serial : Number(id),
-    name: typeof dog.name === "string" ? dog.name.slice(0, 80) : null,
-    breed: typeof dog.breedName === "string" ? dog.breedName.slice(0, 80) : null,
-    worn,
-  };
+// The dogs in the Fashion Spotlight on the game's home page, with what they're wearing.
+async function spotlight() {
+  const list = await trpc("topDogs.spotlightDogs", { json: null, meta: { values: ["undefined"], v: 1 } });
+  const dogs = [];
+  for (const d of Array.isArray(list) ? list.slice(0, 12) : []) {
+    if (!d || typeof d.serial !== "number") continue;
+    dogs.push({
+      serial: d.serial,
+      name: typeof d.name === "string" ? d.name.slice(0, 80) : null,
+      breed: typeof d.breedName === "string" ? d.breedName.slice(0, 80) : null,
+      worn: wornFrom(d.layers),
+    });
+  }
+  return { dogs, checkedAt: new Date().toISOString() };
 }
 
 // Every cosmetic on the wiki with its slot and where the wiki's mannequin places it.
@@ -192,8 +220,17 @@ export default {
       }
     }
 
+    if (url.pathname === "/spotlight" || url.pathname === "/spotlight/") {
+      try {
+        const r = await cached(req, ctx, "/spotlight", SPOTLIGHT_SECONDS, async () => ({ status: 200, body: await spotlight() }));
+        return new Response(r.text, { status: r.status, headers: Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=600", "X-Cache": r.hit ? "HIT" : "MISS" }, cors(req)) });
+      } catch (e) {
+        return json(req, 502, { error: "Couldn't reach Dog Online just now." });
+      }
+    }
+
     const m = /^\/dog\/(\d{1,9})\/?$/.exec(url.pathname);
-    if (!m) return json(req, 404, { error: "Use /dog/<number>, /cosmetics or /img/cosmetics/…" });
+    if (!m) return json(req, 404, { error: "Use /dog/<number>, /spotlight, /cosmetics or /img/cosmetics/…" });
     const id = String(Number(m[1]));
 
     const cache = caches.default;

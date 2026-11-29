@@ -21,12 +21,13 @@ and `assets/gamedata.js` (reads `data/game-data.json`).
 ## Game data (`data/game-data.json`)
 
 Shop prices, exact item values, seeds and the Auction House market mood, as seen in the game.
-The Dog Online Item Helper browser extension publishes this file once a day by committing it
+The Dog Online Item Helper browser extension publishes this file once a day, and again within
+about 15 minutes when it sees a new Auction market mood, by committing it
 to `main` with a GitHub token (see the extension's README). It contains only game-wide facts:
 no inventory, counts, coins, notes, dog names or pages visited, and times are rounded to the hour.
 The Sell prices, Shop prices and Item pages use it, and fall back to the wiki when it's empty.
 
-Shape: `{ format: 1, updated, market: {id, label, seen}, shops: {id: {name, seen}},
+Shape: `{ format: 1, updated, market: {id, label, seen}, marketLog: [{id, seen}] (last 48 h, oldest first), shops: {id: {name, seen}},
 items: [{name, image, value?, shops?: [{shop, price}]}], seeds: {crop: [seed names]} }`.
 
 ## Try it locally

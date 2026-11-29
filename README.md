@@ -12,8 +12,21 @@ dogonline.wiki API in the visitor's browser and cached for a day.
 | `/sell/` | Auction House sell prices: value × 0.7 × market, rounded up |
 | `/monsters/` | Monster Guide: every Lonely Tower enemy (Category:Enemies, {{Enemy Info}}) with moves, drops, tips |
 | `/fish/` | Fish finder: spot, bait, rod, time and weather for every catch on the wiki |
+| `/shops/` | Shop prices: every shop's stock and prices, with today's Auction resale price |
 
-Shared files: `assets/site.css` (look) and `assets/wiki.js` (wiki client, sell formula, FishingRow parser).
+Shared files: `assets/site.css` (look), `assets/wiki.js` (wiki client, sell formula, FishingRow parser)
+and `assets/gamedata.js` (reads `data/game-data.json`).
+
+## Game data (`data/game-data.json`)
+
+Shop prices, exact item values, seeds and the Auction House market mood, as seen in the game.
+The Dog Online Item Helper browser extension publishes this file once a day by committing it
+to `main` with a GitHub token (see the extension's README). It contains only game-wide facts:
+no inventory, counts, coins, notes, dog names or pages visited, and times are rounded to the hour.
+The Sell prices, Shop prices and Item pages use it, and fall back to the wiki when it's empty.
+
+Shape: `{ format: 1, updated, market: {id, label, seen}, shops: {id: {name, seen}},
+items: [{name, image, value?, shops?: [{shop, price}]}], seeds: {crop: [seed names]} }`.
 
 ## Try it locally
 
@@ -39,4 +52,6 @@ then open http://localhost:8000.
 ## Ground rules
 
 Calculators and guides only. Dog Online's rules ban bots and automation, so no tool here
-logs in to the game, clicks for you, or scrapes the game's servers.
+logs in to the game, clicks for you, or scrapes the game's servers. The game data file comes
+from the site owner's own play (what the game already showed them, plus the helper's
+optional, slow shop scan).

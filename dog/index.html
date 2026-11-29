@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="canonical" href="https://gooddog.cc/dog/">
+<title>What's That Dog Wearing? · Good Dog</title>
+<meta name="description" content="Type a Dog Online dog's ID number to see every piece of clothing and accessory it's wearing, with links to each item.">
+<link rel="stylesheet" href="../assets/site.css?v=20261127f">
+<style>
+#view { display: flex; flex-direction: column; gap: 14px; }
+.outfit { list-style: none; margin: 10px 0 0; padding: 0; }
+.outfit li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.outfit li:last-child { border-bottom: 0; }
+.outfit img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; background: var(--panel-2); border-radius: 10px; }
+.outfit a { font-weight: 600; color: var(--fg); }
+.outfit .slot { display: block; font-size: 13px; color: var(--muted); }
+.dog-head h2 { margin: 0; font: 700 22px var(--display); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../"><picture><source srcset="../assets/logo-sm.png" media="(prefers-reduced-motion: reduce)"><img src="../assets/logo-sm.webp" width="240" height="126" alt="Good Dog"></picture></a>
+    <nav class="nav" aria-label="Tools">
+      <a href="../temple/">Temple</a>
+      <a href="../bone/">Golden Bone</a>
+      <a href="../sell/">Sell prices</a>
+      <a href="../fish/">Fish finder</a>
+      <a href="../monsters/">Monsters</a>
+      <a href="../item/">Items</a>
+      <a href="../dog/" aria-current="page">Outfits</a>
+      <a href="../about/">About</a>
+    </nav>
+  </header>
+  <section>
+    <h1>What's That Dog Wearing?</h1>
+    <p class="lede">Type a dog's ID number to see every piece of clothing and accessory it has on. The number is at the end of the dog's page address, like dogonline.net/dog/<b>12345</b>. You can paste the whole link too.</p>
+  </section>
+
+  <form class="card" id="form" aria-label="Find a dog">
+    <div class="row">
+      <div class="field">
+        <label for="id">Dog ID or link</label>
+        <input id="id" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 12345" required>
+      </div>
+      <button class="btn primary" type="submit">Look up</button>
+    </div>
+  </form>
+
+  <div id="view" aria-live="polite"></div>
+  <footer>
+    <p>A fan-made site. Not affiliated with or endorsed by Dog Online. <a href="../about/">About this site</a>.</p>
+    <p>Outfits are read from the dog's public page on dogonline.net when you search (kept for 15 minutes). Item names and pictures come from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>
+  </footer>
+</div>
+<script src="../assets/wiki.js?v=20261129a"></script>
+<script>
+(() => {
+  "use strict";
+  // The lookup service (worker/worker.js in this repository).
+  const LOOKUP = "https://api.gooddog.cc";
+  const W = window.DogWiki;
+  const $ = (id) => document.getElementById(id);
+  const view = $("view"), input = $("id"), form = $("form");
+  const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids.filter((k) => k != null && k !== "")); return e; };
+  let token = 0;
+
+  function idFrom(text) {
+    const m = /(?:\/dog\/)?(\d{1,9})\s*\/?\s*$/.exec(String(text || "").trim());
+    return m ? String(Number(m[1])) : null;
+  }
+
+  function message(text, cls) {
+    view.textContent = "";
+    view.append(el("section", { className: "card" }, el("p", { className: cls || "muted", textContent: text })));
+  }
+
+  async function nameFor(item, names) {
+    const guess = W.guessCosmeticName(item.image);
+    const m = W.matchCosmeticName(guess, names);
+    if (m) return m;
+    try {
+      const r = await W.api({ action: "query", list: "search", srsearch: guess, srnamespace: "0", srlimit: "1" });
+      const hit = r.query && r.query.search && r.query.search[0];
+      if (hit) return { title: hit.title, exact: false };
+    } catch (e) {}
+    return { title: guess, exact: false, guessed: true };
+  }
+
+  function itemImage(title) {
+    const file = "Item " + title + ".png";
+    const img = el("img", { src: W.fileUrl(file), alt: "", width: 56, height: 56, loading: "lazy" });
+    let triedGif = false;
+    img.addEventListener("error", () => { if (!triedGif) { triedGif = true; img.src = W.fileUrl(file.replace(/\.png$/, ".gif")); } else img.style.visibility = "hidden"; });
+    return img;
+  }
+
+  async function show(id) {
+    const my = ++token;
+    input.value = id;
+    message("Looking up dog " + id + "…");
+    let dog, res;
+    try {
+      res = await fetch(LOOKUP + "/dog/" + id, { credentials: "omit" });
+      dog = await res.json();
+    } catch (e) {
+      if (my === token) message("Couldn't reach the lookup service. Try again in a minute.", "err");
+      return;
+    }
+    if (my !== token) return;
+    if (res.status === 404) return message("There's no dog with the number " + id + ".", "err");
+    if (!res.ok || !dog || !Array.isArray(dog.worn)) return message((dog && dog.error) || "Something went wrong. Try again in a minute.", "err");
+
+    document.title = (dog.name || "Dog " + id) + "'s outfit · Good Dog";
+    const worn = dog.worn.slice().sort((a, b) => W.slotOrder(a.slot) - W.slotOrder(b.slot));
+    const list = el("ul", { className: "outfit" });
+    const card = el("section", { className: "card" },
+      el("div", { className: "dog-head" },
+        el("h2", { textContent: dog.name || "Dog " + id }),
+        el("p", { className: "muted", style: "margin:2px 0 0" },
+          (dog.breed ? dog.breed + " · " : "") + "#" + id + " · ",
+          el("a", { href: "https://dogonline.net/dog/" + id, target: "_blank", rel: "noopener", textContent: "See this dog on Dog Online →" }))),
+      worn.length ? list : el("p", { className: "muted", textContent: "This dog isn't wearing anything right now." }));
+    view.textContent = "";
+    view.append(card);
+    if (!worn.length) return;
+
+    const rows = worn.map((w) => {
+      const li = el("li", null, el("span", { className: "img" }), el("span", null, el("span", { className: "nm muted", textContent: "Finding name…" }), el("span", { className: "slot", textContent: W.slotLabel(w.slot) })));
+      list.append(li);
+      return li;
+    });
+    let names = [];
+    try { names = await W.loadCosmeticNames(); } catch (e) {}
+    await Promise.all(worn.map(async (w, i) => {
+      const n = await nameFor(w, names);
+      if (my !== token) return;
+      const li = rows[i];
+      li.querySelector(".img").replaceWith(itemImage(n.title));
+      const label = el("span", null, el("a", { href: W.itemHref(n.title), textContent: n.title }),
+        n.guessed ? el("span", { className: "muted", textContent: " (name guessed)" }) : !n.exact ? el("span", { className: "muted", textContent: " (best match)" }) : null);
+      li.querySelector(".nm").replaceWith(label);
+    }));
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const id = idFrom(input.value);
+    if (!id) return message("That doesn't look like a dog number. Use the digits at the end of the dog's page address.", "err");
+    if (location.hash === "#" + id) show(id); else location.hash = id;
+  });
+  function fromHash() { const id = idFrom(decodeURIComponent(location.hash.slice(1))); if (id) show(id); }
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>

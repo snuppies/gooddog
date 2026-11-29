@@ -313,10 +313,23 @@
     const words = base.split(/[_\-\s]+/).filter(Boolean);
     return words.length ? words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") : null;
   }
+  // Picture file names squash, reorder and abbreviate words. Spell those out first.
+  const WORD_FIX = { flowdress: "flower dress", innertube: "inner tube", truckhat: "trucker hat", snowhat: "snow hat", uglysweater: "ugly sweater", dinohood: "dino hood", teefish: "fish tee", shirtwhite: "white button-down shirt" };
+  const FILLER = /^(wearing|clothes|item|floppy|pointy|floppyear|pointyear|floppyears|pointyears)$/;
+  function guessWords(guess) {
+    return String(guess || "").toLowerCase().split(/\s+/).flatMap((w) => (WORD_FIX[w] || w).split(/[\s-]+/)).filter((w) => w && !FILLER.test(w));
+  }
+  function nameScore(words, name) {
+    const c = norm(name);
+    let s = 0;
+    for (const w of words) if (w.length >= 2 && c.includes(w)) s += w.length;
+    return s - Math.abs(c.length - words.join("").length) * 0.1;
+  }
   function matchCosmeticName(guess, names) {
     if (!guess || !Array.isArray(names) || !names.length) return null;
     const letters = (x) => norm(x).split("").sort().join("");
-    const words = String(guess).toLowerCase().split(/\s+/).filter(Boolean);
+    const words = guessWords(guess);
+    if (!words.length) return null;
     const variants = [words];
     if (words.length > 1 && /^(shoes?|shirt|pants|dress|hat|item|clothes)$/.test(words[0])) variants.push(words.slice(1));
     const pool = names.map((n) => ({ n, c: norm(n) }));
@@ -334,6 +347,41 @@
     }
     return null;
   }
+
+  // Name one worn item. worn: { image, slot, x, y } from the lookup service.
+  // index: [{ n, t, x, y, img }] (every wiki cosmetic with where its mannequin places it).
+  // gameName(image): the game's own name for that picture, when the helper has seen it.
+  // Order: the game's own name, an exact wiki name match, the wiki item worn in the same
+  // slot at the same spot on the dog, then the closest wiki name.
+  const GENERIC = /^(glasses|shades|goggles|shoes|boots|sneakers|hat|cap|shirt|tee|dress|skirt|pants|scarf|necklace|earrings?|collar|tie|mask|hair|wig|crown|bow|wings|tail|jacket|coat|suit|socks|gloves|ears)$/;
+  const SLOT_TYPES = { arms: ["arms", "held"], cape: ["back", "cape", "tail", "wings"], nose: ["nose", "face"], pants: ["pants", "legs"] };
+  function nameWornItem(worn, index, gameName) {
+    const g = gameName && gameName(worn.image);
+    if (g) return { title: g, how: "game" };
+    const guess = guessCosmeticName(worn.image);
+    const list = Array.isArray(index) ? index : [];
+    const byName = new Map(list.map((e) => [e.n, e]));
+    const m = matchCosmeticName(guess, list.map((e) => e.n));
+    if (m && m.exact) return { title: m.title, how: "name", entry: byName.get(m.title) };
+    if (typeof worn.x === "number" && typeof worn.y === "number") {
+      let spot = list.filter((e) => e.x === worn.x && e.y === worn.y);
+      const types = SLOT_TYPES[worn.slot] || [worn.slot];
+      const sameSlot = spot.filter((e) => e.t && types.includes(e.t));
+      if (sameSlot.length) spot = sameSlot;
+      if (spot.length) {
+        const words = guessWords(guess);
+        const best = spot.slice().sort((a, b) => nameScore(words, b.n) - nameScore(words, a.n))[0];
+        // Several items can sit at the same spot (all the newsboy caps, all the glasses), so
+        // only trust a spot match when the picture's own distinctive words are in the name.
+        const distinct = words.filter((w) => w.length >= 3 && !GENERIC.test(w));
+        const c = norm(best.n);
+        if (distinct.length ? distinct.every((w) => c.includes(w)) : spot.length === 1) return { title: best.n, how: "spot", entry: best };
+      }
+    }
+    if (m) return { title: m.title, how: "close", entry: byName.get(m.title) };
+    return null;
+  }
+
   // Every page in Category:Cosmetics (about 1,000 titles, two requests, cached a day).
   async function loadCosmeticNames() {
     const names = [];
@@ -349,7 +397,7 @@
     return names;
   }
 
-  const api_ = { WIKI, api, pageUrl, fileUrl, num, field, norm, fileToName, splitList, parseFishingRows, loadFishing, parseEnemy, cleanWiki, spoilerNodes, makeSpoiler, plain, templateFields, loadEnemies, parseObtained, itemHref, MARKETS, sellPrice, SLOTS, slotLabel, slotOrder, guessCosmeticName, matchCosmeticName, loadCosmeticNames };
+  const api_ = { WIKI, api, pageUrl, fileUrl, num, field, norm, fileToName, splitList, parseFishingRows, loadFishing, parseEnemy, cleanWiki, spoilerNodes, makeSpoiler, plain, templateFields, loadEnemies, parseObtained, itemHref, MARKETS, sellPrice, SLOTS, slotLabel, slotOrder, guessCosmeticName, matchCosmeticName, nameWornItem, loadCosmeticNames };
   if (typeof module !== "undefined" && module.exports) module.exports = api_;
   else root.DogWiki = api_;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1,6 +1,8 @@
 // Good Dog dog lookup: a tiny Cloudflare Worker.
 //
-// GET /dog/<id>  ->  { serial, name, breed, worn: [{ image, slot }] }
+// GET /dog/<id>           ->  { serial, name, breed, worn: [{ image, slot, x, y, name? }] }
+// GET /cosmetics           ->  [{ n: wiki page name, t: slot type, x, y, img }]  (from dogonline.wiki)
+// GET /img/cosmetics/...   ->  the game's own picture of a worn item
 //
 // The game's dog pages are public (no login), but the game doesn't let other
 // websites read them from a browser, so this Worker reads one dog for the
@@ -13,6 +15,9 @@ const GAME = "https://dogonline.net";
 const ALLOWED_ORIGINS = ["https://gooddog.cc", "https://www.gooddog.cc"];
 const CACHE_SECONDS = 15 * 60;
 const UA = "GoodDogFanSite/1.0 (+https://gooddog.cc/about/)";
+const WIKI_API = "https://dogonline.wiki/w/api.php";
+const INDEX_SECONDS = 24 * 3600;
+const IMG_SECONDS = 7 * 24 * 3600;
 
 function cors(req) {
   const origin = req.headers.get("Origin");
@@ -54,14 +59,111 @@ async function lookup(id) {
   const worn = [];
   for (const l of Array.isArray(layers) ? layers : []) {
     const m = l && typeof l.image === "string" && /^cosmetics\/([a-z0-9_-]+)\/[\w\-.]+\.(png|gif|webp)$/i.exec(l.image);
-    if (m) worn.push({ image: "img/" + l.image, slot: m[1].toLowerCase() });
+    if (!m) continue;
+    const o = l.origin || {};
+    worn.push({
+      image: "img/" + l.image,
+      slot: m[1].toLowerCase(),
+      x: typeof o.x === "number" ? o.x : null,
+      y: typeof o.y === "number" ? o.y : null,
+    });
   }
+  // The dog's public page often lists items with their real names (gallery, item bank).
+  // Use those to name worn items exactly.
+  const names = {};
+  (function collect(v, depth) {
+    if (!v || typeof v !== "object" || depth > 6) return;
+    if (Array.isArray(v)) return v.forEach((x) => collect(x, depth + 1));
+    if (typeof v.image === "string" && typeof v.name === "string") {
+      const img = v.image.replace(/^\/+/, "");
+      const key = img.startsWith("img/") ? img : "img/" + img;
+      if (/^img\/cosmetics\//.test(key)) names[key] = v.name.slice(0, 80);
+    }
+    for (const k of Object.keys(v)) if (v[k] && typeof v[k] === "object") collect(v[k], depth + 1);
+  })(state, 0);
+  for (const w of worn) if (names[w.image]) w.name = names[w.image];
+
   return {
     serial: typeof dog.serial === "number" ? dog.serial : Number(id),
     name: typeof dog.name === "string" ? dog.name.slice(0, 80) : null,
     breed: typeof dog.breedName === "string" ? dog.breedName.slice(0, 80) : null,
     worn,
   };
+}
+
+// Every cosmetic on the wiki with its slot and where the wiki's mannequin places it.
+// The mannequin's left/top are the same numbers the game uses to place the item on
+// a dog, so the page can match a worn picture to its wiki page even when the file
+// name and the item name look nothing alike.
+function templateField(text, field) {
+  const m = new RegExp("\\|\\s*" + field + "\\s*=((?:\\{\\{[^{}]*\\}\\}|[^|{}\\n])*)", "i").exec(text);
+  return m ? m[1].trim() : null;
+}
+
+// The text inside {{Name ...}}, allowing templates nested inside it.
+function templateBody(text, name) {
+  const start = text.search(new RegExp("\\{\\{\\s*" + name + "\\s*\\|", "i"));
+  if (start < 0) return null;
+  let depth = 0;
+  for (let i = start; i < text.length - 1; i++) {
+    if (text[i] === "{" && text[i + 1] === "{") { depth++; i++; }
+    else if (text[i] === "}" && text[i + 1] === "}") { depth--; i++; if (!depth) return text.slice(start + 2, i - 1); }
+  }
+  return null;
+}
+
+async function wikiIndex() {
+  const out = [];
+  let cont = {};
+  for (let i = 0; i < 40; i++) {
+    const params = new URLSearchParams(Object.assign({
+      action: "query", format: "json", formatversion: "2",
+      generator: "categorymembers", gcmtitle: "Category:Cosmetics", gcmnamespace: "0", gcmlimit: "50",
+      prop: "revisions", rvprop: "content", rvslots: "main",
+    }, cont));
+    const res = await fetch(WIKI_API + "?" + params, { headers: { "User-Agent": UA } });
+    if (!res.ok) throw new Error("wiki answered " + res.status);
+    const r = await res.json();
+    for (const p of (r.query && r.query.pages) || []) {
+      const rev = p.revisions && p.revisions[0];
+      const text = rev ? String((rev.slots && rev.slots.main && rev.slots.main.content) || "").replace(/<!--[\s\S]*?-->/g, "") : "";
+      const man = templateBody(text, "Mannequin");
+      const num = (v) => (v != null && /^-?\d+$/.test(v) ? Number(v) : null);
+      const type = (templateField(text, "cosmetic_type") || "").toLowerCase().split("/")[0].trim() || null;
+      const img = (templateField(text, "image") || "").replace(/\{\{\s*PAGENAME\s*\}\}/gi, p.title).replace(/^File:/i, "") || null;
+      out.push({ n: p.title, t: type, x: man ? num(templateField(man, "left")) : null, y: man ? num(templateField(man, "top")) : null, img });
+    }
+    if (!r.continue) break;
+    cont = r.continue;
+  }
+  return out;
+}
+
+async function cached(req, ctx, path, seconds, make) {
+  const url = new URL(req.url);
+  const cache = caches.default;
+  const key = new Request(url.origin + path, { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return { status: hit.status, text: await hit.text(), hit: true };
+  const { status, body } = await make();
+  const text = JSON.stringify(body);
+  if (status === 200 || status === 404) {
+    ctx.waitUntil(cache.put(key, new Response(text, { status, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=" + seconds } })));
+  }
+  return { status, text, hit: false };
+}
+
+async function gameImage(req, ctx, path) {
+  const cache = caches.default;
+  const key = new Request(new URL(req.url).origin + path, { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const res = await fetch(GAME + path, { headers: { "User-Agent": UA } });
+  const type = res.headers.get("Content-Type") || "";
+  if (!res.ok || !/^image\//.test(type)) return new Response("Not found", { status: 404 });
+  const out = new Response(res.body, { headers: { "Content-Type": type, "Cache-Control": "public, max-age=" + IMG_SECONDS } });
+  ctx.waitUntil(cache.put(key, out.clone()));
+  return out;
 }
 
 export default {
@@ -71,8 +173,27 @@ export default {
     }
     if (req.method !== "GET") return json(req, 405, { error: "Only GET." });
     const url = new URL(req.url);
+
+    // Pictures of worn items, so every item on the page has one.
+    if (/^\/img\/cosmetics\/[a-z0-9_-]+\/[\w\-.]+\.(png|gif|webp)$/i.test(url.pathname) && !url.pathname.includes("..")) {
+      try {
+        return await gameImage(req, ctx, url.pathname);
+      } catch (e) {
+        return new Response("Couldn't reach Dog Online", { status: 502 });
+      }
+    }
+
+    if (url.pathname === "/cosmetics" || url.pathname === "/cosmetics/") {
+      try {
+        const r = await cached(req, ctx, "/cosmetics", INDEX_SECONDS, async () => ({ status: 200, body: await wikiIndex() }));
+        return new Response(r.text, { status: r.status, headers: Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600", "X-Cache": r.hit ? "HIT" : "MISS" }, cors(req)) });
+      } catch (e) {
+        return json(req, 502, { error: "Couldn't reach the wiki just now." });
+      }
+    }
+
     const m = /^\/dog\/(\d{1,9})\/?$/.exec(url.pathname);
-    if (!m) return json(req, 404, { error: "Use /dog/<number>." });
+    if (!m) return json(req, 404, { error: "Use /dog/<number>, /cosmetics or /img/cosmetics/…" });
     const id = String(Number(m[1]));
 
     const cache = caches.default;

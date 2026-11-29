@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://gooddog.cc/dog/">
 <title>What's That Dog Wearing? · Good Dog</title>
 <meta name="description" content="Type a Dog Online dog's ID number to see every piece of clothing and accessory it's wearing, with links to each item.">
-<link rel="stylesheet" href="../assets/site.css?v=20261129b">
+<link rel="stylesheet" href="../assets/site.css?v=20261129c">
 <style>
 #view { display: flex; flex-direction: column; gap: 14px; }
 .outfit { list-style: none; margin: 10px 0 0; padding: 0; }
@@ -54,10 +54,11 @@
   <div id="view" aria-live="polite"></div>
   <footer>
     <p>A fan-made site. Not affiliated with or endorsed by Dog Online. <a href="../about/">About this site</a>.</p>
-    <p>Outfits are read from the dog's public page on dogonline.net when you search (kept for 15 minutes). Item names and pictures come from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>
+    <p>Outfits and item pictures are read from the dog's public page on dogonline.net when you search (kept for 15 minutes). Item names come from the game when the site has seen them, otherwise from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>
   </footer>
 </div>
-<script src="../assets/wiki.js?v=20261129b"></script>
+<script src="../assets/wiki.js?v=20261129c"></script>
+<script src="../assets/gamedata.js?v=20261129c"></script>
 <script>
 (() => {
   "use strict";
@@ -79,24 +80,77 @@
     view.append(el("section", { className: "card" }, el("p", { className: cls || "muted", textContent: text })));
   }
 
-  async function nameFor(item, names) {
-    const guess = W.guessCosmeticName(item.image);
-    const m = W.matchCosmeticName(guess, names);
-    if (m) return m;
-    try {
-      const r = await W.api({ action: "query", list: "search", srsearch: guess, srnamespace: "0", srlimit: "1" });
-      const hit = r.query && r.query.search && r.query.search[0];
-      if (hit) return { title: hit.title, exact: false };
-    } catch (e) {}
-    return { title: guess, exact: false, guessed: true };
+  // Everything used to name items, loaded once: the game's own names (from the helper's
+  // daily file) and every wiki cosmetic with where it sits on a dog.
+  let helpers = null;
+  function loadHelpers() {
+    if (!helpers) {
+      const game = window.GameData ? window.GameData.load("../").catch(() => null) : Promise.resolve(null);
+      const index = fetch(LOOKUP + "/cosmetics", { credentials: "omit" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+        .then(async (idx) => (Array.isArray(idx) && idx.length ? idx : (await W.loadCosmeticNames().catch(() => [])).map((n) => ({ n }))));
+      helpers = Promise.all([game, index]).then(([g, idx]) => ({ game: g, index: idx }));
+    }
+    return helpers;
   }
 
-  function itemImage(title) {
-    const file = "Item " + title + ".png";
-    const img = el("img", { src: W.fileUrl(file), alt: "", width: 56, height: 56, loading: "lazy" });
-    let triedGif = false;
-    img.addEventListener("error", () => { if (!triedGif) { triedGif = true; img.src = W.fileUrl(file.replace(/\.png$/, ".gif")); } else img.style.visibility = "hidden"; });
+  async function nameFor(w, h) {
+    if (w.name) return { title: w.name };
+    const fromGame = h.game && h.game.byImage ? h.game.byImage(w.image) : null;
+    if (fromGame) return { title: fromGame.name };
+    const hit = W.nameWornItem(w, h.index, null);
+    if (hit) return hit;
+    const guess = W.guessCosmeticName(w.image);
+    try {
+      const r = await W.api({ action: "query", list: "search", srsearch: guess, srnamespace: "0", srlimit: "1" });
+      const s = r.query && r.query.search && r.query.search[0];
+      if (s) return { title: s.title };
+    } catch (e) {}
+    return { title: guess };
+  }
+
+  // The game's own picture first (always the right one), then the wiki's.
+  function itemImage(w, n) {
+    const tries = [LOOKUP + "/" + w.image];
+    const file = (n.entry && n.entry.img) || "Item " + n.title + ".png";
+    tries.push(W.fileUrl(file));
+    if (/\.png$/i.test(file)) tries.push(W.fileUrl(file.replace(/\.png$/i, ".gif")));
+    const img = el("img", { src: tries.shift(), alt: "", width: 56, height: 56, loading: "lazy" });
+    img.addEventListener("error", () => { if (tries.length) img.src = tries.shift(); else img.style.visibility = "hidden"; });
     return img;
+  }
+
+  // One dog's card: name, breed and every worn item, head to toe.
+  function dogCard(dog, my, headingTag) {
+    const id = String(dog.serial);
+    const worn = dog.worn.slice().sort((a, b) => W.slotOrder(a.slot) - W.slotOrder(b.slot));
+    const list = el("ul", { className: "outfit" });
+    const card = el("section", { className: "card" },
+      el("div", { className: "dog-head" },
+        el(headingTag || "h2", { textContent: dog.name || "Dog " + id }),
+        el("p", { className: "muted", style: "margin:2px 0 0" },
+          (dog.breed ? dog.breed + " · " : "") + "#" + id + " · ",
+          el("a", { href: "https://dogonline.net/dog/" + id, target: "_blank", rel: "noopener", textContent: "See this dog on Dog Online →" }))),
+      worn.length ? list : el("p", { className: "muted", textContent: "This dog isn't wearing anything right now." }));
+    if (worn.length) fillOutfit(list, worn, my);
+    return card;
+  }
+
+  async function fillOutfit(list, worn, my) {
+    const rows = worn.map((w) => {
+      const li = el("li", null, el("span", { className: "img" }), el("span", null, el("span", { className: "nm muted", textContent: "Finding name…" }), el("span", { className: "slot", textContent: W.slotLabel(w.slot) })));
+      list.append(li);
+      return li;
+    });
+    const h = await loadHelpers();
+    await Promise.all(worn.map(async (w, i) => {
+      const n = await nameFor(w, h);
+      if (my != null && my !== token) return;
+      const li = rows[i];
+      li.querySelector(".img").replaceWith(itemImage(w, n));
+      li.querySelector(".nm").replaceWith(el("a", { href: W.itemHref(n.title), textContent: n.title }));
+    }));
   }
 
   async function show(id) {
@@ -114,37 +168,9 @@
     if (my !== token) return;
     if (res.status === 404) return message("There's no dog with the number " + id + ".", "err");
     if (!res.ok || !dog || !Array.isArray(dog.worn)) return message((dog && dog.error) || "Something went wrong. Try again in a minute.", "err");
-
     document.title = (dog.name || "Dog " + id) + "'s outfit · Good Dog";
-    const worn = dog.worn.slice().sort((a, b) => W.slotOrder(a.slot) - W.slotOrder(b.slot));
-    const list = el("ul", { className: "outfit" });
-    const card = el("section", { className: "card" },
-      el("div", { className: "dog-head" },
-        el("h2", { textContent: dog.name || "Dog " + id }),
-        el("p", { className: "muted", style: "margin:2px 0 0" },
-          (dog.breed ? dog.breed + " · " : "") + "#" + id + " · ",
-          el("a", { href: "https://dogonline.net/dog/" + id, target: "_blank", rel: "noopener", textContent: "See this dog on Dog Online →" }))),
-      worn.length ? list : el("p", { className: "muted", textContent: "This dog isn't wearing anything right now." }));
     view.textContent = "";
-    view.append(card);
-    if (!worn.length) return;
-
-    const rows = worn.map((w) => {
-      const li = el("li", null, el("span", { className: "img" }), el("span", null, el("span", { className: "nm muted", textContent: "Finding name…" }), el("span", { className: "slot", textContent: W.slotLabel(w.slot) })));
-      list.append(li);
-      return li;
-    });
-    let names = [];
-    try { names = await W.loadCosmeticNames(); } catch (e) {}
-    await Promise.all(worn.map(async (w, i) => {
-      const n = await nameFor(w, names);
-      if (my !== token) return;
-      const li = rows[i];
-      li.querySelector(".img").replaceWith(itemImage(n.title));
-      const label = el("span", null, el("a", { href: W.itemHref(n.title), textContent: n.title }),
-        n.guessed ? el("span", { className: "muted", textContent: " (name guessed)" }) : !n.exact ? el("span", { className: "muted", textContent: " (best match)" }) : null);
-      li.querySelector(".nm").replaceWith(label);
-    }));
+    view.append(dogCard(dog, my));
   }
 
   form.addEventListener("submit", (e) => {
@@ -156,6 +182,8 @@
   function fromHash() { const id = idFrom(decodeURIComponent(location.hash.slice(1))); if (id) show(id); }
   window.addEventListener("hashchange", fromHash);
   fromHash();
+
+  window.GoodDogOutfits = { dogCard, LOOKUP, el };
 })();
 </script>
 </body>

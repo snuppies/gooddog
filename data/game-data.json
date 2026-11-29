@@ -1,10 +1,10 @@
 {
  "format": 1,
- "updated": "2026-11-29T06:00:00.000Z",
+ "updated": "2026-11-29T07:00:00.000Z",
  "market": {
-  "id": "hot",
-  "label": "Looking hot",
-  "seen": "2026-11-29T00:00:00.000Z"
+  "id": "chugging",
+  "label": "Chugging along",
+  "seen": "2026-11-29T07:00:00.000Z"
  },
  "shops": {
   "artstore": {
@@ -13,11 +13,11 @@
   },
   "classy": {
    "name": "Very Classy Things",
-   "seen": "2026-11-29T06:00:00.000Z"
+   "seen": "2026-11-29T07:00:00.000Z"
   },
   "clinic": {
    "name": "Rodolfo's Clinic",
-   "seen": "2026-11-29T06:00:00.000Z"
+   "seen": "2026-11-29T07:00:00.000Z"
   },
   "construction-junction": {
    "name": "Construction Junction",
@@ -25,27 +25,27 @@
   },
   "cozy": {
    "name": "Cozy Cocoa Bookstore",
-   "seen": "2026-11-29T06:00:00.000Z"
+   "seen": "2026-11-29T07:00:00.000Z"
   },
   "farmers": {
    "name": "Dogtown Farmers Market",
-   "seen": "2026-11-29T06:00:00.000Z"
+   "seen": "2026-11-29T07:00:00.000Z"
   },
   "fashion": {
    "name": "The Fashion Hut",
-   "seen": "2026-11-29T06:00:00.000Z"
+   "seen": "2026-11-29T07:00:00.000Z"
   },
   "fishing": {
    "name": "Fishing Mart",
-   "seen": "2026-11-29T06:00:00.000Z"
+   "seen": "2026-11-29T07:00:00.000Z"
   },
   "hottopic": {
    "name": "Hot Dog Topic",
-   "seen": "2026-11-29T06:00:00.000Z"
+   "seen": "2026-11-29T07:00:00.000Z"
   },
   "igloo": {
    "name": "Sno Haus of Battle Items",
-   "seen": "2026-11-29T06:00:00.000Z"
+   "seen": "2026-11-29T07:00:00.000Z"
   },
   "mountain": {
    "name": "Icy Pricey Shawarma Stand",
@@ -247,6 +247,11 @@
      "price": 750
     }
    ]
+  },
+  {
+   "name": "Baby Slog",
+   "image": "img/items/petpets/item_baby_shnog.png",
+   "value": 1000
   },
   {
    "name": "Baby Storm Cloud",
@@ -1863,6 +1868,17 @@
     {
      "shop": "fashion",
      "price": 2000
+    }
+   ]
+  },
+  {
+   "name": "Formal Shoes",
+   "image": "img/cosmetics/shoes/clothes_formal_shoes.png",
+   "value": 1500,
+   "shops": [
+    {
+     "shop": "classy",
+     "price": 1500
     }
    ]
   },
@@ -4628,11 +4644,6 @@
      "price": 2000
     }
    ]
-  },
-  {
-   "name": "Sox",
-   "image": "img/items/petpets/item_baby_shnog.png",
-   "value": 1000
   },
   {
    "name": "Space Goggles",

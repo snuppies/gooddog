@@ -295,7 +295,61 @@
   ];
   function sellPrice(base, mult) { return Math.ceil(Math.round(base * 0.7 * mult * 1e6) / 1e6); }
 
-  const api_ = { WIKI, api, pageUrl, fileUrl, num, field, norm, fileToName, splitList, parseFishingRows, loadFishing, parseEnemy, cleanWiki, spoilerNodes, makeSpoiler, plain, templateFields, loadEnemies, parseObtained, itemHref, MARKETS, sellPrice };
+  // ---- What a dog is wearing ------------------------------------------
+  // The game names worn items only by picture file (img/cosmetics/<slot>/clothes_dappervest.png),
+  // so match that against the wiki's list of cosmetics. Same logic as the browser extension.
+  const SLOTS = [
+    ["head", "Head"], ["eyes", "Eyes"], ["face", "Face"], ["ears", "Ears"], ["nose", "Nose"], ["neck", "Neck"],
+    ["shirt", "Shirt"], ["dress", "Dress"], ["cape", "Back"], ["arms", "Held"], ["pants", "Pants"], ["shoes", "Shoes"],
+  ];
+  function slotLabel(slot) {
+    const hit = SLOTS.find((s) => s[0] === slot);
+    return hit ? hit[1] : slot ? slot.charAt(0).toUpperCase() + slot.slice(1) : "Other";
+  }
+  function slotOrder(slot) { const i = SLOTS.findIndex((s) => s[0] === slot); return i < 0 ? SLOTS.length : i; }
+  function guessCosmeticName(image) {
+    let base = String(image || "").split("/").pop().replace(/\.(png|gif|webp)$/i, "");
+    base = base.replace(/^clothes_/i, "").replace(/_(floppy|pointy)(_?ears?)?$/i, "");
+    const words = base.split(/[_\-\s]+/).filter(Boolean);
+    return words.length ? words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") : null;
+  }
+  function matchCosmeticName(guess, names) {
+    if (!guess || !Array.isArray(names) || !names.length) return null;
+    const letters = (x) => norm(x).split("").sort().join("");
+    const words = String(guess).toLowerCase().split(/\s+/).filter(Boolean);
+    const variants = [words];
+    if (words.length > 1 && /^(shoes?|shirt|pants|dress|hat|item|clothes)$/.test(words[0])) variants.push(words.slice(1));
+    const pool = names.map((n) => ({ n, c: norm(n) }));
+    for (const v of variants) { const hit = pool.find((p) => p.c === v.join("")); if (hit) return { title: hit.n, exact: true }; }
+    for (const v of variants) {
+      const l = letters(v.join(""));
+      const hits = pool.filter((p) => p.c.length === l.length && letters(p.n) === l);
+      if (hits.length === 1) return { title: hits[0].n, exact: true };
+    }
+    for (const v of variants) {
+      const ws = v.map(norm).filter((w) => w.length >= 3);
+      if (!ws.length) continue;
+      const hits = pool.filter((p) => ws.every((w) => p.c.includes(w))).sort((a, b) => a.c.length - b.c.length);
+      if (hits.length) return { title: hits[0].n, exact: false };
+    }
+    return null;
+  }
+  // Every page in Category:Cosmetics (about 1,000 titles, two requests, cached a day).
+  async function loadCosmeticNames() {
+    const names = [];
+    let cont = null;
+    for (let i = 0; i < 6; i++) {
+      const p = { action: "query", list: "categorymembers", cmtitle: "Category:Cosmetics", cmnamespace: "0", cmlimit: "500" };
+      if (cont) p.cmcontinue = cont;
+      const r = await api(p);
+      for (const m of (r.query && r.query.categorymembers) || []) names.push(m.title);
+      cont = r.continue && r.continue.cmcontinue;
+      if (!cont) break;
+    }
+    return names;
+  }
+
+  const api_ = { WIKI, api, pageUrl, fileUrl, num, field, norm, fileToName, splitList, parseFishingRows, loadFishing, parseEnemy, cleanWiki, spoilerNodes, makeSpoiler, plain, templateFields, loadEnemies, parseObtained, itemHref, MARKETS, sellPrice, SLOTS, slotLabel, slotOrder, guessCosmeticName, matchCosmeticName, loadCosmeticNames };
   if (typeof module !== "undefined" && module.exports) module.exports = api_;
   else root.DogWiki = api_;
 })(typeof globalThis !== "undefined" ? globalThis : this);

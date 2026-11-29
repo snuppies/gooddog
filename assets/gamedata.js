@@ -1,15 +1,18 @@
 // Shop prices, item values and today's Auction market, as seen in the game by the
-// site owner's helper extension and published here once a day (data/game-data.json).
+// site owner's helper extension and published here (data/game-data.json): everything
+// once a day, and the Auction market within about 15 minutes of it changing.
 // Same-origin file, no third-party requests.
 (function (root) {
   "use strict";
   const HOUR = 3600 * 1000;
+  // The market mood changes several times a day, so only call it current when it's recent.
+  const FRESH_HOURS = 6;
   let promise = null;
 
   const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-  function load(base) {
-    if (!promise) {
+  function load(base, again) {
+    if (!promise || again) {
       promise = fetch((base || "../") + "data/game-data.json", { cache: "no-cache" })
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null)
@@ -34,13 +37,15 @@
       byImage: (image) => byImage.get(String(image || "").replace(/^\/+/, "")) || null,
       shopName: (id) => (data.shops[id] && data.shops[id].name) || id,
       seedsFor: (crop) => data.seeds[String(crop || "").trim().toLowerCase()] || [],
-      // The market changes from day to day, so only call it "today's" when it's recent.
       market: () => {
         const m = data.market;
         if (!m || !m.seen) return null;
         const age = Date.now() - Date.parse(m.seen);
-        return Object.assign({}, m, { age, fresh: age < 30 * HOUR });
+        return Object.assign({}, m, { age, fresh: age < FRESH_HOURS * HOUR });
       },
+      // Moods seen in the last day, oldest first: [{id, seen}].
+      marketLog: () => (Array.isArray(data.marketLog) ? data.marketLog : [])
+        .filter((e) => e && e.id && Date.now() - Date.parse(e.seen) < 24 * HOUR),
     };
   }
 
@@ -54,5 +59,26 @@
     return d + " days ago";
   }
 
-  root.GameData = { load, ago, norm, wrap };
+  // Check for a newer file every few minutes while the page is open and visible,
+  // and call back when the market or data changed.
+  function watch(base, cb, minutes) {
+    let last = null;
+    load(base).then((g) => { last = g; });
+    const tick = () => {
+      if (document.hidden || !last) return;
+      load(base, true).then((g) => {
+        const key = (x) => JSON.stringify([x.data.updated, x.data.market]);
+        if (key(g) !== key(last)) { last = g; cb(g); }
+      });
+    };
+    setInterval(tick, (minutes || 5) * 60 * 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+  }
+
+  // "9 AM" in the visitor's own time zone.
+  function clock(iso) {
+    try { return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; }
+  }
+
+  root.GameData = { load, watch, ago, clock, norm, wrap, FRESH_HOURS };
 })(typeof globalThis !== "undefined" ? globalThis : this);

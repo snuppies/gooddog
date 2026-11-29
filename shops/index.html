@@ -28,7 +28,7 @@
   </header>
   <section>
     <h1>Shop Prices</h1>
-    <p class="lede">What each shop in Dog Online sells and for how much, and what it fetches at the Auction House today. Updated once a day from the game.</p>
+    <p class="lede">What each shop in Dog Online sells and for how much, and what it fetches at the Auction House right now. Shop prices update once a day, the market a few times a day.</p>
     <p class="muted" id="status" aria-live="polite" style="margin:8px 0 0">Loading…</p>
   </section>
 
@@ -48,7 +48,7 @@
   <div id="out"></div>
 
   <section class="muted">
-    <p><strong>Where this comes from:</strong> the site owner's browser keeps a copy of the shop lists the game shows while they play, and publishes it here once a day. Nothing is collected from you, and nothing here logs in to the game. Prices can change between updates, so a shop may have new stock or new prices by the time you visit.</p>
+    <p><strong>Where this comes from:</strong> the site owner's browser keeps a copy of the shop lists the game shows while they play, and publishes it here once a day (the Auction market soon after it changes). Nothing is collected from you, and nothing here logs in to the game. Prices can change between updates, so a shop may have new stock or new prices by the time you visit.</p>
   </section>
   <footer>
     <p>A fan-made site. Not affiliated with or endorsed by Dog Online. <a href="../about/">About this site</a>.</p>
@@ -56,7 +56,7 @@
   </footer>
 </div>
 <script src="../assets/wiki.js?v=20261129d"></script>
-<script src="../assets/gamedata.js?v=20261129d"></script>
+<script src="../assets/gamedata.js?v=20261129e"></script>
 <script>
 (() => {
   "use strict";
@@ -108,18 +108,21 @@
       textContent: gd.empty ? "No shop prices yet. Check back tomorrow." : "Nothing matches \"" + q.value.trim() + "\"." })));
   }
 
-  G.load("../").then((d) => {
+  function apply(d) {
     gd = d;
     const m = gd.market();
     const known = m && W.MARKETS.find((x) => x.id === m.id);
+    mult = 1; marketLabel = "chugging along";
     if (known && m.fresh) { mult = known.mult; marketLabel = known.label.toLowerCase(); }
     const bits = [];
     if (gd.data.updated) bits.push("Updated " + G.ago(gd.data.updated) + ".");
-    if (known) bits.push((m.fresh ? "Today's Auction market: " : "Last seen Auction market: ") + known.label.toLowerCase() + " (checked " + G.ago(m.seen) + ").");
+    if (known) bits.push((m.fresh ? "Auction market now: " : "Last seen Auction market: ") + known.label.toLowerCase() + " (checked " + G.ago(m.seen) + ").");
     if (!m || !m.fresh) bits.push("\"Sells for\" assumes the market is chugging along.");
     status.textContent = bits.join(" ");
     render();
-  });
+  }
+  G.load("../").then(apply);
+  G.watch("../", apply); // the market changes a few times a day
   let t = 0;
   q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { history.replaceState(null, "", q.value.trim() ? "#q=" + encodeURIComponent(q.value.trim()) : location.pathname); if (gd) render(); }, 150); });
   sort.addEventListener("change", () => gd && render());

@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://gooddog.cc/sell/">
 <title>Dog Online Sell Price Calculator (Auction House) · Good Dog</title>
 <meta name="description" content="Work out what a Dog Online item sells for at the Auction House in every market condition.">
-<link rel="stylesheet" href="../assets/site.css?v=20261127f">
+<link rel="stylesheet" href="../assets/site.css?v=20261129b">
 </head>
 <body>
 <div class="wrap">
@@ -18,6 +18,7 @@
       <a href="../temple/">Temple</a>
       <a href="../bone/">Golden Bone</a>
       <a href="../sell/" aria-current="page">Sell prices</a>
+      <a href="../shops/">Shops</a>
       <a href="../fish/">Fish finder</a>
       <a href="../monsters/">Monsters</a>
       <a href="../item/">Items</a>
@@ -62,6 +63,7 @@
       <tbody id="out"></tbody>
     </table>
     <p class="muted" id="note" style="margin:10px 0 0"></p>
+    <p class="muted" id="mktNote" style="margin:6px 0 0" hidden></p>
   </section>
 
   <section class="muted">
@@ -70,13 +72,16 @@
   <footer>
     <p>A fan-made site. Not affiliated with or endorsed by Dog Online. <a href="../about/">About this site</a>.</p>
     <p>Item, fishing and monster data comes live from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>
+    <p>Item values, shop prices and the market mood are as last seen in the game, updated once a day.</p>
   </footer>
 </div>
-<script src="../assets/wiki.js?v=20261129a"></script>
+<script src="../assets/wiki.js?v=20261129b"></script>
+<script src="../assets/gamedata.js?v=20261129b"></script>
 <script>
 (() => {
   "use strict";
-  const W = window.DogWiki;
+  const W = window.DogWiki, G = window.GameData;
+  let gd = null;
   const $ = (id) => document.getElementById(id);
   const q = $("q"), base = $("base"), qty = $("qty"), market = $("market"), out = $("out");
   const status = $("status"), note = $("note"), suggest = $("suggest");
@@ -88,6 +93,23 @@
   market.addEventListener("change", () => { try { localStorage.setItem("sell:market", market.value); } catch (e) {} render(); });
 
   const fmt = (n) => n.toLocaleString("en-US");
+
+  // Today's market and exact item values, as last seen in the game (data/game-data.json).
+  G.load("../").then((d) => {
+    gd = d;
+    const m = gd.market(), known = m && W.MARKETS.find((x) => x.id === m.id);
+    if (!known) return;
+    const mn = $("mktNote");
+    if (m.fresh) {
+      market.value = known.id;
+      mn.textContent = "Today's market was " + known.label.toLowerCase() + " when it was checked in the game " + G.ago(m.seen) + ".";
+    } else {
+      mn.textContent = "The market was last checked in the game " + G.ago(m.seen) + " (" + known.label.toLowerCase() + "). Check the Auction House for today's mood.";
+    }
+    mn.hidden = false;
+    render();
+    if (item) pick(item);
+  });
 
   function render() {
     const n = Math.max(1, Math.floor(Number(qty.value) || 1));
@@ -162,13 +184,21 @@
     try {
       const r = await W.api({ action: "query", prop: "revisions", rvprop: "content", rvslots: "main", redirects: "1", titles: title });
       const page = r.query && r.query.pages && r.query.pages[0];
-      if (!page || page.missing || !page.revisions) { status.textContent = "The wiki has no page called " + title + ". Type the item value instead."; return; }
+      if (!page || page.missing || !page.revisions) {
+        const seen = gd && gd.item(title);
+        if (seen && seen.value != null) { item = title; wikiSell = null; base.value = String(seen.value); status.textContent = title + " is worth " + fmt(seen.value) + " (as seen in the game)."; render(); return; }
+        status.textContent = "The wiki has no page called " + title + ". Type the item value instead."; return;
+      }
       const text = page.revisions[0].slots.main.content || "";
       const sell = W.num(W.field(text, "sell"));
       item = page.title;
       status.textContent = "";
       const a = Object.assign(document.createElement("a"), { href: W.pageUrl(page.title), textContent: page.title, target: "_blank", rel: "noopener" });
-      if (sell == null) {
+      const seen = gd && (gd.item(page.title) || gd.item(title));
+      if (seen && seen.value != null) {
+        wikiSell = null; base.value = String(seen.value);
+        status.append(a, " is worth " + fmt(seen.value) + " (as seen in the game), so these prices are exact.");
+      } else if (sell == null) {
         wikiSell = null;
         status.append(a, " has no sell price on the wiki yet. Type its value from your inventory.");
       } else {
@@ -186,7 +216,7 @@
   render();
 })();
 </script>
-<script src="../assets/eggs.js?v=20261127f"></script>
-<script src="../assets/search.js?v=20261127f"></script>
+<script src="../assets/eggs.js?v=20261129b"></script>
+<script src="../assets/search.js?v=20261129b"></script>
 </body>
 </html>

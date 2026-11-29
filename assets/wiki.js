@@ -367,6 +367,9 @@
       let spot = list.filter((e) => e.x === worn.x && e.y === worn.y);
       const types = SLOT_TYPES[worn.slot] || [worn.slot];
       const sameSlot = spot.filter((e) => e.t && types.includes(e.t));
+      // Only one wiki item of this kind sits exactly here: that's the one, whatever the
+      // picture is called (clothes_dancemat.png is the Dance Games Mat).
+      if (sameSlot.length === 1) return { title: sameSlot[0].n, how: "spot", entry: sameSlot[0] };
       if (sameSlot.length) spot = sameSlot;
       if (spot.length) {
         const words = guessWords(guess);

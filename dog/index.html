@@ -19,7 +19,13 @@
 .outfit .slot { display: block; font-size: 13px; color: var(--muted); }
 .dog-head h2, .dog-head h3 { margin: 0; font: 700 22px var(--display); }
 #spotlight { margin-top: 28px; }
-#spotlight > h2 { margin: 0 0 4px; font: 700 26px var(--display); }
+#spotlight > summary { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 14px 16px; font: 700 18px var(--display); font-variant-ligatures: none; text-align: center; cursor: pointer; list-style: none; border-radius: 14px; }
+#spotlight > summary::-webkit-details-marker { display: none; }
+#spotlight > summary::after { content: "▾"; transition: transform .2s; }
+#spotlight[open] > summary::after { transform: rotate(180deg); }
+#spotlight[open] > summary { border-color: var(--accent); }
+#spotlight > .lede { margin: 14px 0 12px; }
+@media (prefers-reduced-motion: reduce) { #spotlight > summary::after { transition: none; } }
 .spot-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; }
 </style>
 </head>
@@ -56,11 +62,11 @@
 
   <div id="view" aria-live="polite"></div>
 
-  <section id="spotlight" hidden>
-    <h2>Fashion Spotlight</h2>
+  <details id="spotlight" hidden>
+    <summary class="btn">Steal Their Style: Fashion Spotlight Outfits!</summary>
     <p class="lede">The dogs featured in the Fashion Spotlight on Dog Online's home page right now, and everything they're wearing.</p>
     <div id="spotlight-dogs" class="spot-list"></div>
-  </section>
+  </details>
   <footer>
     <p>A fan-made site. Not affiliated with or endorsed by Dog Online. <a href="../about/">About this site</a>.</p>
     <p>Outfits and item pictures are read from the dog's public page on dogonline.net when you search (kept for 15 minutes), and the Fashion Spotlight from the game's home page (kept for an hour). Item names come from the game when the site has seen them, otherwise from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>

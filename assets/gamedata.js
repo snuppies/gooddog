@@ -21,11 +21,17 @@
   function wrap(d) {
     const data = d || { format: 1, updated: null, market: null, shops: {}, items: [], seeds: {} };
     const byName = new Map();
-    for (const it of data.items) if (!byName.has(norm(it.name))) byName.set(norm(it.name), it);
+    const byImage = new Map();
+    for (const it of data.items) {
+      if (!byName.has(norm(it.name))) byName.set(norm(it.name), it);
+      if (it.image && !byImage.has(it.image)) byImage.set(it.image, it);
+    }
     return {
       data,
       empty: !data.items.length && !data.market,
       item: (name) => byName.get(norm(name)) || null,
+      // "img/cosmetics/head/clothes_x.png" -> the item the game calls by that picture.
+      byImage: (image) => byImage.get(String(image || "").replace(/^\/+/, "")) || null,
       shopName: (id) => (data.shops[id] && data.shops[id].name) || id,
       seedsFor: (crop) => data.seeds[String(crop || "").trim().toLowerCase()] || [],
       // The market changes from day to day, so only call it "today's" when it's recent.

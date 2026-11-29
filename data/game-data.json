@@ -1,6 +1,6 @@
 {
  "format": 1,
- "updated": "2026-11-29T03:00:00.000Z",
+ "updated": "2026-11-29T06:00:00.000Z",
  "market": {
   "id": "hot",
   "label": "Looking hot",
@@ -9,51 +9,51 @@
  "shops": {
   "artstore": {
    "name": "Arts and Crafts Store",
-   "seen": "2026-11-26T03:00:00.000Z"
+   "seen": "2026-11-29T06:00:00.000Z"
   },
   "classy": {
    "name": "Very Classy Things",
-   "seen": "2026-11-29T00:00:00.000Z"
+   "seen": "2026-11-29T06:00:00.000Z"
   },
   "clinic": {
    "name": "Rodolfo's Clinic",
-   "seen": "2026-11-27T12:00:00.000Z"
+   "seen": "2026-11-29T06:00:00.000Z"
   },
   "construction-junction": {
    "name": "Construction Junction",
-   "seen": "2026-11-29T00:00:00.000Z"
+   "seen": "2026-11-29T06:00:00.000Z"
   },
   "cozy": {
    "name": "Cozy Cocoa Bookstore",
-   "seen": "2026-11-29T00:00:00.000Z"
+   "seen": "2026-11-29T06:00:00.000Z"
   },
   "farmers": {
    "name": "Dogtown Farmers Market",
-   "seen": "2026-11-29T02:00:00.000Z"
+   "seen": "2026-11-29T06:00:00.000Z"
   },
   "fashion": {
    "name": "The Fashion Hut",
-   "seen": "2026-11-29T00:00:00.000Z"
+   "seen": "2026-11-29T06:00:00.000Z"
   },
   "fishing": {
    "name": "Fishing Mart",
-   "seen": "2026-11-29T00:00:00.000Z"
+   "seen": "2026-11-29T06:00:00.000Z"
   },
   "hottopic": {
    "name": "Hot Dog Topic",
-   "seen": "2026-11-29T00:00:00.000Z"
+   "seen": "2026-11-29T06:00:00.000Z"
   },
   "igloo": {
    "name": "Sno Haus of Battle Items",
-   "seen": "2026-11-26T03:00:00.000Z"
+   "seen": "2026-11-29T06:00:00.000Z"
   },
   "mountain": {
    "name": "Icy Pricey Shawarma Stand",
-   "seen": "2026-11-29T00:00:00.000Z"
+   "seen": "2026-11-29T06:00:00.000Z"
   },
   "toys": {
    "name": "Toy Store",
-   "seen": "2026-11-26T03:00:00.000Z"
+   "seen": "2026-11-29T06:00:00.000Z"
   }
  },
  "items": [
@@ -249,11 +249,6 @@
    ]
   },
   {
-   "name": "Baby Slog",
-   "image": "img/items/petpets/item_baby_shnog.png",
-   "value": 1000
-  },
-  {
    "name": "Baby Storm Cloud",
    "image": "img/items/treasure/item_baby_storm_cloud.png",
    "value": 150
@@ -366,6 +361,17 @@
     {
      "shop": "fashion",
      "price": 600
+    }
+   ]
+  },
+  {
+   "name": "Black Bowler Hat",
+   "image": "img/cosmetics/head/clothes_bowlerblack.png",
+   "value": 1500,
+   "shops": [
+    {
+     "shop": "classy",
+     "price": 1500
     }
    ]
   },
@@ -3988,6 +3994,11 @@
    "value": 1500
   },
   {
+   "name": "Reading Token",
+   "image": "img/items/enemy_drops/item_token_reading.png",
+   "value": 1
+  },
+  {
    "name": "Red Balloon",
    "image": "img/items/treasure/item_red_balloon.png",
    "value": 50
@@ -4619,6 +4630,11 @@
    ]
   },
   {
+   "name": "Sox",
+   "image": "img/items/petpets/item_baby_shnog.png",
+   "value": 1000
+  },
+  {
    "name": "Space Goggles",
    "image": "img/cosmetics/eyes/clothes_space_goggles.png",
    "value": 6000,
@@ -4867,7 +4883,7 @@
    ]
   },
   {
-   "name": "Super Cow Tool",
+   "name": "Super Mega Cow Tool",
    "image": "img/items/weapons/item_cow_tool.png",
    "value": 250
   },

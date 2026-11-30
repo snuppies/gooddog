@@ -1,6 +1,6 @@
 {
  "format": 1,
- "updated": "2026-11-29T07:00:00.000Z",
+ "updated": "2026-11-30T06:00:00.000Z",
  "market": {
   "id": "chugging",
   "label": "Chugging along",
@@ -9,7 +9,7 @@
  "shops": {
   "artstore": {
    "name": "Arts and Crafts Store",
-   "seen": "2026-11-29T06:00:00.000Z"
+   "seen": "2026-11-29T07:00:00.000Z"
   },
   "classy": {
    "name": "Very Classy Things",
@@ -21,7 +21,7 @@
   },
   "construction-junction": {
    "name": "Construction Junction",
-   "seen": "2026-11-29T06:00:00.000Z"
+   "seen": "2026-11-29T07:00:00.000Z"
   },
   "cozy": {
    "name": "Cozy Cocoa Bookstore",
@@ -49,11 +49,11 @@
   },
   "mountain": {
    "name": "Icy Pricey Shawarma Stand",
-   "seen": "2026-11-29T06:00:00.000Z"
+   "seen": "2026-11-29T07:00:00.000Z"
   },
   "toys": {
    "name": "Toy Store",
-   "seen": "2026-11-29T06:00:00.000Z"
+   "seen": "2026-11-29T07:00:00.000Z"
   }
  },
  "items": [
@@ -5268,6 +5268,11 @@
    "name": "Water Bucket",
    "image": "img/items/fish/junk/item_waterbucket.png",
    "value": 100
+  },
+  {
+   "name": "Water Melon",
+   "image": "img/items/farm/shared/item_water_melon.png",
+   "value": 9999
   },
   {
    "name": "Water Rhino",

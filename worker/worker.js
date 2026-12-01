@@ -1,9 +1,11 @@
 // Good Dog dog lookup: a tiny Cloudflare Worker.
 //
-// GET /dog/<id>           ->  { serial, name, breed, worn: [{ image, slot, x, y, name? }] }
+// GET /dog/<id>           ->  { serial, name, breed, worn: [{ image, slot, x, y, name? }],
+//                               decor: [{ type: background|font|music, name, image, locked }] }
 // GET /spotlight           ->  { dogs: [same shape as /dog] }  (the game's Fashion Spotlight, cached an hour)
 // GET /cosmetics           ->  [{ n: wiki page name, t: slot type, x, y, img }]  (from dogonline.wiki)
 // GET /img/cosmetics/...   ->  the game's own picture of a worn item
+// GET /img/decorations/... and /img/items/decorations/...  ->  pictures of dog page decorations
 //
 // The game's dog pages are public (no login), but the game doesn't let other
 // websites read them from a browser, so this Worker reads one dog for the
@@ -49,7 +51,7 @@ async function trpc(proc, input) {
   return d && typeof d === "object" && "json" in d ? d.json : d;
 }
 
-// Only what the page needs: name, breed and worn items. No stats, owner or gallery.
+// Only what the page needs: name, breed, worn items and page decorations. No stats, owner or gallery.
 async function lookup(id) {
   const state = await trpc("dog.getState", { json: { id: String(id) } });
   const dog = state && state.dog;
@@ -68,7 +70,25 @@ async function lookup(id) {
     name: typeof dog.name === "string" ? dog.name.slice(0, 80) : null,
     breed: typeof dog.breedName === "string" ? dog.breedName.slice(0, 80) : null,
     worn,
+    decor: decorFrom(state.decorations),
   };
+}
+
+// The dog page's decorations: background, font and song (names and pictures only).
+const DECOR_TYPES = ["background", "font", "music"];
+function decorFrom(list) {
+  const out = [];
+  for (const d of Array.isArray(list) ? list.slice(0, 20) : []) {
+    if (!d || typeof d.name !== "string" || !DECOR_TYPES.includes(d.type)) continue;
+    const img = typeof d.image === "string" ? d.image.replace(/^\/+/, "") : "";
+    out.push({
+      type: d.type,
+      name: d.name.slice(0, 80),
+      image: /^img\/(items\/)?decorations\/[\w\-./]+\.(png|gif|webp)$/i.test(img) && !img.includes("..") ? img : null,
+      locked: d.copyrightLock === true,
+    });
+  }
+  return out;
 }
 
 // The game's picture layers -> the worn items (skips the dog's own body and face).
@@ -203,7 +223,8 @@ export default {
     const url = new URL(req.url);
 
     // Pictures of worn items, so every item on the page has one.
-    if (/^\/img\/cosmetics\/[a-z0-9_-]+\/[\w\-.]+\.(png|gif|webp)$/i.test(url.pathname) && !url.pathname.includes("..")) {
+    if ((/^\/img\/cosmetics\/[a-z0-9_-]+\/[\w\-.]+\.(png|gif|webp)$/i.test(url.pathname) ||
+         /^\/img\/(items\/)?decorations\/[\w\-./]+\.(png|gif|webp)$/i.test(url.pathname)) && !url.pathname.includes("..")) {
       try {
         return await gameImage(req, ctx, url.pathname);
       } catch (e) {
@@ -230,7 +251,7 @@ export default {
     }
 
     const m = /^\/dog\/(\d{1,9})\/?$/.exec(url.pathname);
-    if (!m) return json(req, 404, { error: "Use /dog/<number>, /spotlight, /cosmetics or /img/cosmetics/…" });
+    if (!m) return json(req, 404, { error: "Use /dog/<number>, /spotlight, /cosmetics, /img/cosmetics/… or /img/decorations/…" });
     const id = String(Number(m[1]));
 
     const cache = caches.default;

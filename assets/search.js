@@ -9,7 +9,7 @@
     ["Temple Tile Solver", "temple/", "temple tiles puzzle lights"],
     ["Golden Bone Solver", "bone/", "golden bone rush hour sliding blocks"],
     ["Sell Price Calculator", "sell/", "sell price auction house market"],
-    ["Fish Finder", "fish/", "fish fishing bait rod spot"],
+    ["Fish Finder", "fish/", "fish fishing bait rod tool trap spot"],
     ["Monster Guide", "monsters/", "monsters enemies lonely tower bosses"],
     ["Item Lookup", "item/", "items lookup drops"],
   ];

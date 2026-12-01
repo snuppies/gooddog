@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://gooddog.cc/item/">
 <title>Dog Online Item Lookup · Good Dog</title>
 <meta name="description" content="Look up any Dog Online item: what it is, what it sells for, how to get it and which monsters drop it.">
-<link rel="stylesheet" href="../assets/site.css?v=20261129d">
+<link rel="stylesheet" href="../assets/site.css?v=20261201a">
 <style>
 #view { display: flex; flex-direction: column; gap: 14px; }
 .item-head { display: grid; grid-template-columns: 88px 1fr; gap: 14px; align-items: center; }
@@ -24,6 +24,14 @@
 .src table { font-size: 14px; }
 .dropper { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .dropper:last-child { border-bottom: 0; }
+.stats { font-size: 15px; }
+.stats th { text-align: left; color: var(--muted); font-weight: 500; padding: 4px 16px 4px 0; white-space: nowrap; }
+.stats td { padding: 4px 0; }
+.note-good { margin: 8px 0 0; color: var(--mark); font-weight: 600; }
+.prize-group { margin: 14px 0 6px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.prizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 6px; }
+.prize { display: flex; align-items: center; gap: 8px; background: var(--panel-2); border-radius: 8px; padding: 4px 8px; color: var(--fg); font-size: 14px; }
+.prize img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; flex: none; }
 .dropper span { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 </style>
 </head>
@@ -60,8 +68,8 @@
     <p>Item values, shop prices and the market mood are as last seen in the game, updated once a day.</p>
   </footer>
 </div>
-<script src="../assets/wiki.js?v=20261129d"></script>
-<script src="../assets/gamedata.js?v=20261129d"></script>
+<script src="../assets/wiki.js?v=20261201a"></script>
+<script src="../assets/gamedata.js?v=20261201a"></script>
 <script>
 (() => {
   "use strict";
@@ -89,7 +97,7 @@
     view.append(el("p", { className: "muted", textContent: "Looking up " + name + " on the wiki…" }));
     let page;
     try {
-      const r = await W.api({ action: "query", prop: "revisions", rvprop: "content", rvslots: "main", redirects: "1", titles: name });
+      const r = await W.api({ action: "query", prop: "revisions|categories", rvprop: "content", rvslots: "main", clcategories: "Category:Items that reduce cooldown", redirects: "1", titles: name });
       page = r.query && r.query.pages && r.query.pages[0];
     } catch (e) {
       if (my === token) { view.textContent = ""; view.append(el("p", { className: "err", textContent: "Couldn't reach the wiki (" + e.message + "). Try again in a minute." })); }
@@ -165,6 +173,35 @@
       view.append(card);
     }
 
+    // Lonely Tower numbers: type, damage, healing, cooldown and what a dog needs to use it.
+    const combat = W.combatInfo(f);
+    const lowers = (page.categories || []).length > 0;
+    if (combat || lowers) {
+      const tb = el("tbody", null, ...(combat ? combat.rows : []).map(([k, v]) => el("tr", null, el("th", { scope: "row", textContent: k }), el("td", { textContent: v }))));
+      const card = el("section", { className: "card" }, el("h2", { textContent: "In the Lonely Tower" }));
+      if (tb.childNodes.length) card.append(el("table", { className: "stats" }, tb));
+      if (lowers) card.append(el("p", { className: "note-good", textContent: "Lowers cooldowns in battle. Its description says how." }));
+      if (combat && combat.cooldown > 0) card.append(el("p", { className: "muted", style: "margin:8px 0 0" }, "After you use it, you have to wait " + combat.cooldown + (combat.cooldown === 1 ? " turn" : " turns") + " before using it again. ", el("a", { href: W.pageUrl("Cooldown"), target: "_blank", rel: "noopener", textContent: "About cooldowns →" })));
+      view.append(card);
+    }
+
+    // Gachapon tokens: everything the token can give.
+    const prizes = W.parseTokenPrizes(text);
+    if (prizes.length) {
+      const total = prizes.reduce((n, g) => n + g.items.length, 0);
+      const card = el("section", { className: "card" }, el("h2", { textContent: "Gachapon prizes" }),
+        el("p", { className: "muted", style: "margin:0 0 6px", textContent: "Feed this token to the Gachapon for one of these " + total + " prizes, as listed on the wiki." }));
+      for (const g of prizes) {
+        if (g.group) card.append(el("h3", { className: "prize-group", textContent: g.group + " (" + g.items.length + ")" }));
+        card.append(el("div", { className: "prizes" }, ...g.items.map((it) => {
+          const pic = el("img", { src: W.fileUrl(it.file), alt: "", width: 32, height: 32, loading: "lazy" });
+          pic.addEventListener("error", () => { pic.style.visibility = "hidden"; });
+          return el("a", { className: "prize", href: "#" + encodeURIComponent(it.name) }, pic, el("span", { textContent: it.name }));
+        })));
+      }
+      view.append(card);
+    }
+
     // How to get it (rendered from the wiki's {{ItemObtainedBy}})
     const how = el("section", { className: "card src" }, el("h2", { textContent: "How to get it" }), el("p", { className: "muted", textContent: "Loading…" }));
     view.append(how);
@@ -186,7 +223,7 @@
       }
     }).catch(() => { if (my === token) { how.lastChild.textContent = "Couldn't load this part from the wiki."; } });
 
-    // Hooks, bait and rods: which fish use this item (from the wiki's fishing spot pages).
+    // Hooks, bait and tools: which fish use this item (from the wiki's fishing spot pages).
     W.loadFishing().then(({ rows }) => {
       if (my !== token) return;
       const key = W.norm(title), alt = W.norm(name);
@@ -282,7 +319,7 @@
   fromHash();
 })();
 </script>
-<script src="../assets/eggs.js?v=20261129d"></script>
-<script src="../assets/search.js?v=20261129d"></script>
+<script src="../assets/eggs.js?v=20261201a"></script>
+<script src="../assets/search.js?v=20261201a"></script>
 </body>
 </html>

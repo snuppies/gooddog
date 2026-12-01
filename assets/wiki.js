@@ -188,6 +188,53 @@
     return f;
   }
 
+  // A Gachapon token page's prizes: {{TokensRow|item=Item X.png}} rows, grouped by the
+  // === heading === above them (Songs, Backgrounds, ...). Returns [{ group, items: [{ name, file }] }].
+  function parseTokenPrizes(wikitext) {
+    const clean = String(wikitext || "").replace(/<!--[\s\S]*?-->/g, "");
+    const groups = [];
+    let group = null;
+    const re = /^(={2,4})\s*([^=\n]+?)\s*\1\s*$|\{\{\s*TokensRow\s*\|([^{}]*)\}\}/gm;
+    let m;
+    while ((m = re.exec(clean))) {
+      if (m[2] != null) { group = { group: cleanWiki(m[2]).trim(), items: [] }; continue; }
+      const f = {};
+      for (const part of m[3].split("|")) { const i = part.indexOf("="); if (i > 0) f[part.slice(0, i).trim().toLowerCase()] = part.slice(i + 1).trim(); }
+      const file = (f.item || "").replace(/^File:/i, "");
+      const name = fileToName(file);
+      if (!name) continue;
+      if (!group) group = { group: "", items: [] };
+      if (!groups.includes(group)) groups.push(group);
+      if (!group.items.some((x) => norm(x.name) === norm(name))) group.items.push({ name, file });
+    }
+    // A lone group under a generic heading ("Gachapon", "Drops") needs no heading.
+    if (groups.length === 1 && /^(gachapon|drops|gachapon (stock|drops)|prizes)$/i.test(groups[0].group)) groups[0].group = "";
+    return groups.filter((g) => g.items.length);
+  }
+
+  // Lonely Tower numbers from an {{Item Info}}: type, damage, healing, cooldown and the
+  // stats a dog needs. Returns null for items that aren't used in battle.
+  function combatInfo(f) {
+    if (!f) return null;
+    const type = cleanWiki(f.combat_type || "").trim();
+    const isCombat = /^(true|yes|1)$/i.test(String(f.is_combat || "").trim());
+    if (!isCombat && (!type || /^none$/i.test(type))) return null;
+    const n = (k) => num(f[k]);
+    const rows = [];
+    if (type && !/^none$/i.test(type)) rows.push(["Type", type]);
+    if (n("damage") != null) rows.push(["Damage", String(n("damage"))]);
+    const heal = n("hp_heal");
+    if (heal != null) rows.push(["Heals", heal + " HP"]);
+    if (n("max_hp") != null) rows.push(["Max HP", "+" + n("max_hp")]);
+    const cd = n("cooldown_time");
+    if (cd != null) rows.push(["Cooldown", cd === 0 ? "None" : cd + (cd === 1 ? " turn" : " turns")]);
+    const needs = ["bravery", "coordination", "creativity", "nutrition", "hardiness"]
+      .filter((s) => n("required_" + s) > 0)
+      .map((s) => s[0].toUpperCase() + s.slice(1) + " " + n("required_" + s));
+    if (needs.length) rows.push(["Needs", needs.join(", ")]);
+    return rows.length ? { type, rows, cooldown: cd } : null;
+  }
+
   // All Lonely Tower enemies (Category:Enemies), parsed. Shared by the monster and item pages.
   async function loadEnemies() {
     const pages = new Map();
@@ -400,7 +447,7 @@
     return names;
   }
 
-  const api_ = { WIKI, api, pageUrl, fileUrl, num, field, norm, fileToName, splitList, parseFishingRows, loadFishing, parseEnemy, cleanWiki, spoilerNodes, makeSpoiler, plain, templateFields, loadEnemies, parseObtained, itemHref, MARKETS, sellPrice, SLOTS, slotLabel, slotOrder, guessCosmeticName, matchCosmeticName, nameWornItem, loadCosmeticNames };
+  const api_ = { WIKI, api, pageUrl, fileUrl, num, field, norm, fileToName, splitList, parseFishingRows, loadFishing, parseEnemy, cleanWiki, spoilerNodes, makeSpoiler, plain, templateFields, loadEnemies, parseObtained, itemHref, parseTokenPrizes, combatInfo, MARKETS, sellPrice, SLOTS, slotLabel, slotOrder, guessCosmeticName, matchCosmeticName, nameWornItem, loadCosmeticNames };
   if (typeof module !== "undefined" && module.exports) module.exports = api_;
   else root.DogWiki = api_;
 })(typeof globalThis !== "undefined" ? globalThis : this);

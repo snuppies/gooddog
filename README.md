@@ -11,9 +11,10 @@ dogonline.wiki API in the visitor's browser and cached for a day.
 | `/bone/` | Golden Bone sliding-block solver (fewest moves, step-through), with share links |
 | `/sell/` | Auction House sell prices: value × 0.7 × market, rounded up |
 | `/monsters/` | Monster Guide: every Lonely Tower enemy (Category:Enemies, {{Enemy Info}}) with moves, drops, tips |
-| `/fish/` | Fish finder: spot, bait, rod, time and weather for every catch on the wiki |
+| `/fish/` | Fish finder: spot, bait, tool, time and weather for every catch on the wiki |
 | `/shops/` | Shop prices: every shop's stock and prices, with today's Auction resale price |
-| `/dog/` | Outfit lookup: type a dog's ID number to see everything it's wearing (needs the lookup service below) |
+| `/item/` | Item lookup: prices, how to get it, Lonely Tower stats and cooldowns, Gachapon token prizes, monster drops |
+| `/dog/` | Outfit lookup: type a dog's ID number to see everything it's wearing and its dog page background, font and song (needs the lookup service below) |
 
 Shared files: `assets/site.css` (look), `assets/wiki.js` (wiki client, sell formula, FishingRow parser)
 and `assets/gamedata.js` (reads `data/game-data.json`).

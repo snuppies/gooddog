@@ -1,10 +1,10 @@
 {
  "format": 1,
- "updated": "2026-11-30T06:00:00.000Z",
+ "updated": "2026-12-01T01:00:00.000Z",
  "market": {
   "id": "chugging",
   "label": "Chugging along",
-  "seen": "2026-11-29T07:00:00.000Z"
+  "seen": "2026-12-01T01:00:00.000Z"
  },
  "shops": {
   "artstore": {
@@ -29,7 +29,7 @@
   },
   "farmers": {
    "name": "Dogtown Farmers Market",
-   "seen": "2026-11-29T07:00:00.000Z"
+   "seen": "2026-12-01T01:00:00.000Z"
   },
   "fashion": {
    "name": "The Fashion Hut",
@@ -104,6 +104,11 @@
      "price": 150
     }
    ]
+  },
+  {
+   "name": "Acorn Weevil",
+   "image": "img/items/bugs/item_acorn_weevil.png",
+   "value": 800
   },
   {
    "name": "Agate",
@@ -952,6 +957,11 @@
    ]
   },
   {
+   "name": "Bumblebee",
+   "image": "img/items/bugs/item_bumblebee.png",
+   "value": 200
+  },
+  {
    "name": "Busted TV Head",
    "image": "img/cosmetics/face/clothes_broken_tv_head.png",
    "value": 75000,
@@ -1773,6 +1783,11 @@
      "price": 1000
     }
    ]
+  },
+  {
+   "name": "Fire Ant",
+   "image": "img/items/bugs/item_fireant.png",
+   "value": 400
   },
   {
    "name": "Fishing Vest",
@@ -2794,7 +2809,7 @@
   {
    "name": "Magical Story Book",
    "image": "img/items/books/item_book_beginners_magic.png",
-   "value": 6700,
+   "value": 800,
    "shops": [
     {
      "shop": "cozy",
@@ -4601,6 +4616,11 @@
      "price": 500
     }
    ]
+  },
+  {
+   "name": "Sockfly",
+   "image": "img/items/bugs/item_sockfly.png",
+   "value": 100
   },
   {
    "name": "Socks",

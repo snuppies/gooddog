@@ -1,6 +1,6 @@
 {
  "format": 1,
- "updated": "2026-12-01T22:00:00.000Z",
+ "updated": "2026-12-02T18:00:00.000Z",
  "market": {
   "id": "chugging",
   "label": "Chugging along",
@@ -27,15 +27,15 @@
   },
   "clinic": {
    "name": "Rodolfo's Clinic",
-   "seen": "2026-12-01T08:00:00.000Z"
+   "seen": "2026-12-01T22:00:00.000Z"
   },
   "construction-junction": {
    "name": "Construction Junction",
-   "seen": "2026-12-01T21:00:00.000Z"
+   "seen": "2026-12-01T22:00:00.000Z"
   },
   "cozy": {
    "name": "Cozy Cocoa Bookstore",
-   "seen": "2026-12-01T08:00:00.000Z"
+   "seen": "2026-12-01T22:00:00.000Z"
   },
   "farmers": {
    "name": "Dogtown Farmers Market",
@@ -47,7 +47,7 @@
   },
   "fishing": {
    "name": "Fishing Mart",
-   "seen": "2026-12-01T09:00:00.000Z"
+   "seen": "2026-12-01T22:00:00.000Z"
   },
   "hottopic": {
    "name": "Hot Dog Topic",
@@ -55,15 +55,15 @@
   },
   "igloo": {
    "name": "Sno Haus of Battle Items",
-   "seen": "2026-12-01T08:00:00.000Z"
+   "seen": "2026-12-01T22:00:00.000Z"
   },
   "mountain": {
    "name": "Icy Pricey Shawarma Stand",
-   "seen": "2026-12-01T08:00:00.000Z"
+   "seen": "2026-12-01T22:00:00.000Z"
   },
   "toys": {
    "name": "Toy Store",
-   "seen": "2026-12-01T08:00:00.000Z"
+   "seen": "2026-12-01T22:00:00.000Z"
   }
  },
  "items": [
@@ -1809,6 +1809,17 @@
    "value": 100
   },
   {
+   "name": "Diamondone Song",
+   "image": "img/items/decorations/item_cd.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "construction-junction",
+     "price": 1000
+    }
+   ]
+  },
+  {
    "name": "Dog Dice",
    "image": "img/items/transform/item_dog_dice.png",
    "value": 25
@@ -3436,17 +3447,6 @@
    "name": "Moonfish",
    "image": "img/items/fish/desert/item_moonfish.png",
    "value": 4444
-  },
-  {
-   "name": "Morning Song",
-   "image": "img/items/decorations/item_cd.png",
-   "value": 1000,
-   "shops": [
-    {
-     "shop": "construction-junction",
-     "price": 1000
-    }
-   ]
   },
   {
    "name": "Mound of Minnows",

@@ -22,6 +22,13 @@
 .pick:hover { border-color: var(--accent); }
 .pick[aria-pressed="true"] { color: var(--fg); border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, var(--panel)); }
 .pick[data-slot="easy"] { --c: #7ad35c; } .pick[data-slot="hard"] { --c: #f5a63a; } .pick[data-slot="insane"] { --c: #f0605a; }
+/* Today's puzzle */
+.today { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.btn.gold { font: 700 18px var(--display); letter-spacing: .03em; color: #2a1c00; background: var(--mark); border-color: #e0a92a;
+  padding: 11px 20px; border-radius: 12px; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18), 0 0 18px rgba(255,201,74,.25); }
+.btn.gold:hover { border-color: #fff; }
+.btn.gold:disabled { opacity: .7; cursor: progress; }
+.today p { margin: 0; color: var(--muted); font-size: 13.5px; max-width: 46ch; }
 /* Toy box */
 .toybox { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .toybox h2 { font-size: 16px; margin: 0; }
@@ -105,6 +112,11 @@ details.list summary { cursor: pointer; color: var(--muted); font-size: 13.5px; 
     <p class="lede">Build your board from today's puzzle (or make up your own), then step through the fewest moves to slide the golden bone out of the exit.</p>
   </section>
 
+  <section class="today" aria-label="Today's puzzle">
+    <button type="button" class="btn gold" id="today">Click for today's puzzle!</button>
+    <p id="todayNote" aria-live="polite"></p>
+  </section>
+
   <nav class="picker" id="picker" aria-label="Your boards"></nav>
 
   <section class="toybox" id="toybox" aria-label="Toy box">
@@ -145,7 +157,7 @@ details.list summary { cursor: pointer; color: var(--muted); font-size: 13.5px; 
 
   <section class="help">
     <h2>How it works</h2>
-    <p>Pick Easy, Hard or Insane and copy that day's board from the game. Each one is saved on this device, so you can set up all three. You can also build any board you like and see if it can be solved.</p>
+    <p><b>Click for today's puzzle!</b> loads the day's boards once they've been added (the puzzles reset at midnight Pacific). Not in yet? Pick Easy, Hard or Insane and copy that day's board from the game. Each one is saved on this device, so you can set up all three. You can also build any board you like and see if it can be solved.</p>
     <p>Bones only slide the way they point. Each move slides one bone as far as you like. The glowing bone is the one to move, and its faint copy shows where it goes.</p>
     <p>Board looks different from the game? Check you picked the right difficulty, and that every bone is the right length.</p>
   </section>
@@ -183,6 +195,7 @@ details.list summary { cursor: pointer; color: var(--muted); font-size: 13.5px; 
 
   let boards = { easy: [], hard: [], insane: [] }, slot = "easy";
   let pieces = boards.easy, mode = "edit", solution = null, pos = 0, armed = null;
+  const fromToday = new Set(); // boards loaded with "today's puzzle" and not edited since
 
   const cellsOf = (p, at) => {
     const out = [], s = at == null ? (p.h ? p.c : p.r) : at;
@@ -198,7 +211,8 @@ details.list summary { cursor: pointer; color: var(--muted); font-size: 13.5px; 
     const g = owner();
     return cellsOf(p).every(([r, c]) => r >= 0 && c >= 0 && r < n && c < n && (g[r][c] < 0 || (ignoreBone && pieces[g[r][c]].bone)));
   }
-  function save() {
+  function save(edited) {
+    if (edited) fromToday.delete(slot);
     boards[slot] = pieces;
     try { localStorage.setItem("bone:v3", JSON.stringify({ slot, boards })); } catch (e) {}
   }
@@ -383,7 +397,9 @@ details.list summary { cursor: pointer; color: var(--muted); font-size: 13.5px; 
     boards[slot] = pieces; slot = id; pieces = boards[id];
     mode = "edit"; solution = null; pos = 0; armed = null; markArmed();
     history.replaceState(null, "", location.pathname + location.search);
-    save(); render();
+    save();
+    if (fromToday.has(id)) { solution = solve(); mode = "solve"; }
+    render();
   }
 
   // ---- toy box: drag (or tap) a bone onto the board ----------------------
@@ -419,7 +435,7 @@ details.list summary { cursor: pointer; color: var(--muted); font-size: 13.5px; 
     const p = Object.assign({ r: at.r, c: at.c }, item);
     if (!fits(p, p.bone)) return false;
     pieces = pieces.filter((q) => !(p.bone && q.bone));
-    pieces.push(p); save(); render();
+    pieces.push(p); save(true); render();
     return true;
   }
   function preview(item, at) {
@@ -474,7 +490,7 @@ details.list summary { cursor: pointer; color: var(--muted); font-size: 13.5px; 
   board.addEventListener("click", (ev) => {
     if (mode !== "edit") return;
     const pe = ev.target.closest(".piece");
-    if (pe && pe.dataset.piece != null) { pieces = pieces.filter((_, i) => i !== Number(pe.dataset.piece)); save(); render(); return; }
+    if (pe && pe.dataset.piece != null) { pieces = pieces.filter((_, i) => i !== Number(pe.dataset.piece)); save(true); render(); return; }
     const at = cellAt(ev.clientX, ev.clientY);
     if (armed && at && !place(armed.item, at)) flash("That spot is taken or too close to the edge.");
   });
@@ -496,8 +512,8 @@ details.list summary { cursor: pointer; color: var(--muted); font-size: 13.5px; 
     if (ev.key === "ArrowRight") { ev.preventDefault(); go(pos + 1); }
     if (ev.key === "ArrowLeft") { ev.preventDefault(); go(pos - 1); }
   });
-  $("sample").addEventListener("click", () => { pieces = SAMPLE.map((p) => Object.assign({}, p)); save(); render(); });
-  $("clear").addEventListener("click", () => { pieces = []; save(); render(); });
+  $("sample").addEventListener("click", () => { pieces = SAMPLE.map((p) => Object.assign({}, p)); save(true); render(); });
+  $("clear").addEventListener("click", () => { pieces = []; save(true); render(); });
 
   // Share links: #hard/6.right.2:1:2:bh,0:0:2:h,... (board, then row:col:length:type per piece)
   function encode() {
@@ -522,6 +538,50 @@ details.list summary { cursor: pointer; color: var(--muted); font-size: 13.5px; 
   const share = (ev) => window.shareBoard(encode(), ev.currentTarget);
   $("share").addEventListener("click", share);
   $("share2").addEventListener("click", share);
+
+  // ---- today's puzzle: boards shared by the Good Dog helper extension ------
+  // data/game-data.json "bone": { date: "YYYY-MM-DD" (Pacific), boards: { easy: [pieces], ... } }
+  const pacificDay = () => {
+    try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date()); }
+    catch (e) { return new Date(Date.now() - 8 * 3600 * 1000).toISOString().slice(0, 10); }
+  };
+  function cleanBoard(list) {
+    if (!Array.isArray(list)) return null;
+    const out = [], used = new Set();
+    let gold = 0;
+    for (const q of list) {
+      if (!q || !Number.isInteger(q.r) || !Number.isInteger(q.c) || ![1, 2, 3].includes(q.len) || typeof q.h !== "boolean") return null;
+      const p = { r: q.r, c: q.c, len: q.len, h: q.h };
+      if (q.bone === true) { p.bone = true; gold++; if (!p.h) return null; }
+      for (const [r, c] of cellsOf(p)) { if (r < 0 || c < 0 || r >= n || c >= n || used.has(r * n + c)) return null; used.add(r * n + c); }
+      out.push(p);
+    }
+    return gold === 1 ? out : null;
+  }
+  const nice = (ids) => ids.map((id) => SLOTS.find((s) => s.id === id).name).join(ids.length > 2 ? ", " : " and ").replace(/, (?=[^,]*$)/, " and ");
+  $("today").addEventListener("click", async (ev) => {
+    const btn = ev.currentTarget, note = $("todayNote");
+    btn.disabled = true; note.textContent = "Fetching today's boards…";
+    let data = null;
+    try { const r = await fetch("../data/game-data.json", { cache: "no-store" }); if (r.ok) data = await r.json(); } catch (e) {}
+    btn.disabled = false;
+    const bone = data && data.bone, today = pacificDay();
+    if (!bone || bone.date !== today || !bone.boards) {
+      note.textContent = "Today's boards aren't in yet. Check back a bit later, or copy yours onto the board below.";
+      return;
+    }
+    const got = SLOTS.map((s) => s.id).filter((id) => cleanBoard(bone.boards[id]));
+    if (!got.length) { note.textContent = "Today's boards couldn't be read. Copy yours onto the board below."; return; }
+    boards[slot] = pieces;
+    for (const id of got) { boards[id] = cleanBoard(bone.boards[id]); fromToday.add(id); }
+    if (!got.includes(slot)) slot = got[0];
+    pieces = boards[slot];
+    history.replaceState(null, "", location.pathname + location.search);
+    save();
+    const missing = SLOTS.map((s) => s.id).filter((id) => !got.includes(id));
+    note.textContent = "Loaded today's " + nice(got) + (got.length > 1 ? " boards." : " board.") + (missing.length ? " " + nice(missing) + (missing.length > 1 ? " aren't" : " isn't") + " in yet." : "") + " Pick a difficulty above to switch.";
+    solution = solve(); pos = 0; mode = "solve"; armed = null; markArmed(); render();
+  });
 
   // ---- start: share link, else saved boards, else the sample --------------
   const valid = (a) => Array.isArray(a) && a.every((p) => p && Number.isInteger(p.r) && Number.isInteger(p.c) && p.len >= 1 && p.len <= 3);

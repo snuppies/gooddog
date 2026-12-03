@@ -8,7 +8,7 @@ dogonline.wiki API in the visitor's browser and cached for a day.
 | --- | --- |
 | `/` | Home page listing the tools |
 | `/temple/` | Temple of Dog tile solver (fewest clicks), with share links |
-| `/bone/` | Golden Bone sliding-block solver: one saved board each for Easy, Hard and Insane (or your own), fewest moves with an animated step-through, share links |
+| `/bone/` | Golden Bone sliding-block solver: "Click for today's puzzle!" loads the day's boards from `data/game-data.json` (`bone`, shared by the helper extension), one saved board each for Easy, Hard and Insane (or your own), fewest moves with an animated step-through, share links |
 | `/sell/` | Auction House sell prices: value × 0.7 × market, rounded up |
 | `/monsters/` | Monster Guide: every Lonely Tower enemy (Category:Enemies, {{Enemy Info}}) with moves, drops, tips |
 | `/fish/` | Fish finder: spot, bait, rod, time and weather for every catch on the wiki |

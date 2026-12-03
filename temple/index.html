@@ -60,6 +60,9 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
 .big { font: 700 26px/1.1 var(--display); }
 .big b { color: var(--mark); }
 .muted { color: var(--muted); font-size: 13.5px; }
+.day { color: var(--muted); font-size: 13.5px; margin: 8px 0 0; }
+.day b { color: var(--fg); font-weight: 600; }
+.day.fresh b { color: var(--mark); }
 .list { font-variant-numeric: tabular-nums; }
 .help { color: var(--muted); font-size: 13.5px; display: flex; flex-direction: column; gap: 6px; }
 .help p { margin: 0; max-width: 62ch; }
@@ -88,6 +91,7 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
   <header>
     <h1>Temple Tile Solver</h1>
     <p class="lede">For the Temple of Dog lights puzzle. Copy your board below, and it shows the fewest clicks that turn every dog on.</p>
+    <p class="day" id="day" aria-live="polite"></p>
   </header>
 
   <div class="bar">
@@ -129,6 +133,7 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
 </div>
 
 <script src="../assets/wiki.js?v=20261129d"></script>
+<script src="../assets/daily.js?v=20261203a"></script>
 <script>
 (() => {
   "use strict";
@@ -140,6 +145,18 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
   let cells = [];
   let mode = "edit";
   let showMarks = true;
+  let day = window.GoodDaily.today();
+  let freshNote = ""; // shown after the board was cleared for a new day
+
+  // The copied board is kept for the current game day only, so it doesn't
+  // linger into tomorrow's puzzle. The game resets at midnight Pacific.
+  const STORE = "temple:v1";
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify({ day, n, cells: cells.join("") })); } catch (e) {}
+  }
+  function readSaved() {
+    try { return JSON.parse(localStorage.getItem(STORE)); } catch (e) { return null; }
+  }
 
   const $ = (id) => document.getElementById(id);
   const board = $("board");
@@ -154,6 +171,20 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
     const ex = EXAMPLE[size];
     cells = ex ? [...ex].map(Number) : Array(size * size).fill(0);
     render();
+  }
+
+  function blank(size) {
+    n = size;
+    cells = Array(size * size).fill(0);
+    render();
+  }
+
+  function renderDay() {
+    const el = $("day");
+    const left = window.GoodDaily.formatDuration(window.GoodDaily.msUntilReset());
+    el.className = "day" + (freshNote ? " fresh" : "");
+    el.innerHTML = (freshNote ? `<b>${freshNote}</b> ` : "") +
+      `New puzzle in <b>${left}</b> (midnight Pacific). Your board clears then.`;
   }
 
   // ---- solver: GF(2) elimination, then try every combination of the free
@@ -213,6 +244,7 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
   }
 
   function render() {
+    save();
     $("sizes").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.n === n)));
     $("mode-edit").setAttribute("aria-pressed", String(mode === "edit"));
     $("mode-play").setAttribute("aria-pressed", String(mode === "play"));
@@ -236,6 +268,7 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
         b.append(pip);
       }
       b.addEventListener("click", () => {
+        if (freshNote) { freshNote = ""; renderDay(); }
         if (mode === "edit") cells[i] ^= 1;
         else press(i);
         render();
@@ -285,10 +318,32 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
   $("share").addEventListener("click", (ev) => window.shareBoard(n + ":" + cells.join(""), ev.currentTarget));
 
   // A shared link looks like #5:0101001100... (size, then 1 = green, row by row).
+  // Otherwise pick up today's board where you left it. A board saved on an
+  // earlier day is cleared (same size, all gray) ready for today's puzzle.
   const shared = /^#(\d):([01]+)$/.exec(location.hash);
+  const saved = readSaved();
+  const savedOk = saved && SIZES.includes(saved.n) && typeof saved.cells === "string" &&
+    /^[01]+$/.test(saved.cells) && saved.cells.length === saved.n ** 2;
   if (shared && SIZES.includes(Number(shared[1])) && shared[2].length === Number(shared[1]) ** 2) {
     n = Number(shared[1]); cells = [...shared[2]].map(Number); render();
+  } else if (savedOk && saved.day === day) {
+    n = saved.n; cells = [...saved.cells].map(Number); render();
+  } else if (savedOk) {
+    freshNote = "New day, new puzzle!";
+    blank(saved.n);
   } else load(5);
+
+  // Midnight Pacific while the page is open: clear the board for the new
+  // puzzle, and drop any shared-board link from the address bar.
+  window.GoodDaily.onNewDay((today) => {
+    day = today;
+    freshNote = "New day, new puzzle!";
+    if (/^#\d:/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+    blank(n);
+    renderDay();
+  });
+  renderDay();
+  setInterval(renderDay, 30 * 1000);
 })();
 </script>
 

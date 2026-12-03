@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://gooddog.cc/bone/">
 <title>Golden Bone Solver for Dog Online · Good Dog</title>
 <meta name="description" content="Fan-made solver for the Golden Bone sliding-block puzzle in Dog Online: copy your Easy, Hard or Insane board (or build your own) and step through the fewest moves to free the bone.">
-<link rel="stylesheet" href="../assets/site.css?v=20261203a">
+<link rel="stylesheet" href="../assets/site.css?v=20261203b">
 <style>
 .wrap { max-width: 600px; }
 :root { --wood-1: #e4bd86; --wood-2: #d3a66c; --frame: #8a5a36; --frame-dark: #5e3a22; --bone: #fbf1dc; --bone-line: #6b4528; }
@@ -51,7 +51,7 @@
 .board.anim .piece { transition: left .32s cubic-bezier(.3,.7,.3,1), top .32s cubic-bezier(.3,.7,.3,1), opacity .32s; }
 .editing .piece { cursor: pointer; }
 .editing .piece:hover { filter: brightness(1.08) drop-shadow(0 0 4px #fff); }
-.piece.gold svg { filter: drop-shadow(0 0 6px rgba(255,201,74,.85)); }
+.piece.gold svg { filter: drop-shadow(0 0 6px rgba(246,196,69,.85)); }
 .piece.now { z-index: 3; }
 .piece.now svg { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #fff); }
 .piece.target { opacity: .4; pointer-events: none; z-index: 2; }
@@ -66,7 +66,7 @@
 .player { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .steps { display: flex; gap: 14px; align-items: center; }
 .steps .btn { min-width: 84px; font: 700 15px var(--display); letter-spacing: .03em; }
-.btn.go { background: #3f9a4a; border-color: #3f9a4a; color: #fff; }
+.btn.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn:disabled { opacity: .45; cursor: default; }
 .pos { font: 700 17px var(--display); font-variant-numeric: tabular-nums; min-width: 66px; text-align: center; }
 .scrub { width: min(100%, 400px); accent-color: var(--mark); }
@@ -253,7 +253,7 @@ details.list summary { cursor: pointer; color: var(--muted); font-size: 13.5px; 
   const SVGNS = "http://www.w3.org/2000/svg";
   // A bone drawn along a len×1 box (or 1×len when upright): an outline pass, then a fill pass on top.
   function boneSVG(len, h, gold) {
-    const W = len * 100, fill = gold ? "#ffcf3f" : "var(--bone)", line = gold ? "#8a5300" : "var(--bone-line)", shine = gold ? "#fff3b0" : "#ffffff";
+    const W = len * 100, fill = gold ? "#F6C445" : "var(--bone)", line = gold ? "#8a5300" : "var(--bone-line)", shine = gold ? "#fff3b0" : "#ffffff";
     const shapes = (attrs) =>
       '<g ' + attrs + '><circle cx="24" cy="31" r="19"/><circle cx="24" cy="69" r="19"/><circle cx="' + (W - 24) + '" cy="31" r="19"/>' +
       '<circle cx="' + (W - 24) + '" cy="69" r="19"/><rect x="24" y="36" width="' + (W - 48) + '" height="28" rx="6"/></g>';

@@ -4,10 +4,12 @@
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "Fredoka"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/fredoka-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "Fredoka"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/fredoka-latin-700-normal.woff2") format("woff2"); }
-/* Shared look for every page: game-night navy, rounded headings with easy-to-read numbers. */
+/* Shared look for every page: deep navy with gold and cream, rounded headings with easy-to-read numbers.
+   Palette: #0B1F3B darkest navy, #123A63 navy, #2F5F8F mid blue, #F6C445 gold, #FFF2C6 cream.
+   Text colors pass WCAG AA on every background they sit on. */
 :root {
-  --bg: #161c30; --panel: #1f2741; --panel-2: #262f4d; --line: #34406a;
-  --fg: #eef1fb; --muted: #9aa5c4; --on: #7ae35c; --mark: #ffc94a; --accent: #5b82e6; --bad: #ff8a7a;
+  --bg: #0B1F3B; --panel: #123A63; --panel-2: #1C4772; --line: #2F5F8F;
+  --fg: #FFF2C6; --muted: #B9C7DA; --on: #7ae35c; --mark: #F6C445; --accent: #F6C445; --accent-ink: #0B1F3B; --bad: #ff8a7a;
   --display: "Fredoka", "Inter", system-ui, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
@@ -16,7 +18,8 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body);
   padding: 20px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
-a { color: #9db8ff; }
+a { color: var(--mark); }
+a:hover { color: var(--fg); }
 .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .brand { font: 700 18px var(--display); color: var(--fg); text-decoration: none; letter-spacing: .02em; }
@@ -38,7 +41,8 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 .btn { font: 600 14px var(--body); color: var(--fg); background: var(--panel-2); border: 1px solid var(--line);
   border-radius: 9px; padding: 9px 13px; cursor: pointer; }
 .btn:hover { border-color: var(--accent); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: var(--fg); border-color: var(--fg); }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-size: 13px; font-weight: 600; }

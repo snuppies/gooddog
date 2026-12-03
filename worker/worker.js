@@ -1,9 +1,10 @@
 // Good Dog dog lookup: a tiny Cloudflare Worker.
 //
-// GET /dog/<id>           ->  { serial, name, breed, worn: [{ image, slot, x, y, name? }] }
+// GET /dog/<id>           ->  { serial, name, breed, worn: [{ image, slot, x, y, name? }], layers: [{ image, x, y, z }] }
 // GET /spotlight           ->  { dogs: [same shape as /dog] }  (the game's Fashion Spotlight, cached an hour)
 // GET /cosmetics           ->  [{ n: wiki page name, t: slot type, x, y, img }]  (from dogonline.wiki)
 // GET /img/cosmetics/...   ->  the game's own picture of a worn item
+// GET /img/breeds/...      ->  the game's own picture of a dog's body (to draw the whole dog)
 //
 // The game's dog pages are public (no login), but the game doesn't let other
 // websites read them from a browser, so this Worker reads one dog for the
@@ -68,6 +69,7 @@ async function lookup(id) {
     name: typeof dog.name === "string" ? dog.name.slice(0, 80) : null,
     breed: typeof dog.breedName === "string" ? dog.breedName.slice(0, 80) : null,
     worn,
+    layers: pictureFrom(layers),
   };
 }
 
@@ -86,6 +88,26 @@ function wornFrom(layers) {
     });
   }
   return worn;
+}
+
+// The game's picture layers, as the game itself stacks them on a 320 × 320 square:
+// each picture at its natural size, its top-left corner at (x, y), higher z on top.
+// The same answer we already read for the worn list, so drawing the dog costs the
+// game nothing extra. Only body and clothing pictures pass.
+const LAYER_IMAGE = /^(?:breeds|cosmetics)\/(?:[a-z0-9_-]+\/)?[\w\-.]+\.(?:png|gif|webp)$/i;
+function pictureFrom(layers) {
+  const out = [];
+  for (const l of Array.isArray(layers) ? layers.slice(0, 40) : []) {
+    if (!l || typeof l.image !== "string" || l.image.includes("..") || !LAYER_IMAGE.test(l.image)) continue;
+    const o = l.origin || {};
+    out.push({
+      image: "img/" + l.image,
+      x: typeof o.x === "number" ? o.x : 0,
+      y: typeof o.y === "number" ? o.y : 0,
+      z: typeof l.zIndex === "number" ? l.zIndex : 0,
+    });
+  }
+  return out;
 }
 
 function nameFrom(state, worn) {
@@ -114,6 +136,7 @@ async function spotlight() {
       name: typeof d.name === "string" ? d.name.slice(0, 80) : null,
       breed: typeof d.breedName === "string" ? d.breedName.slice(0, 80) : null,
       worn: wornFrom(d.layers),
+      layers: pictureFrom(d.layers),
     });
   }
   return { dogs, checkedAt: new Date().toISOString() };
@@ -202,8 +225,8 @@ export default {
     if (req.method !== "GET") return json(req, 405, { error: "Only GET." });
     const url = new URL(req.url);
 
-    // Pictures of worn items, so every item on the page has one.
-    if (/^\/img\/cosmetics\/[a-z0-9_-]+\/[\w\-.]+\.(png|gif|webp)$/i.test(url.pathname) && !url.pathname.includes("..")) {
+    // Pictures of worn items and dog bodies, so the page can show the items and the whole dog.
+    if (/^\/img\//.test(url.pathname) && LAYER_IMAGE.test(url.pathname.slice(5)) && !url.pathname.includes("..")) {
       try {
         return await gameImage(req, ctx, url.pathname);
       } catch (e) {
@@ -230,7 +253,7 @@ export default {
     }
 
     const m = /^\/dog\/(\d{1,9})\/?$/.exec(url.pathname);
-    if (!m) return json(req, 404, { error: "Use /dog/<number>, /spotlight, /cosmetics or /img/cosmetics/…" });
+    if (!m) return json(req, 404, { error: "Use /dog/<number>, /spotlight, /cosmetics, /img/cosmetics/… or /img/breeds/…" });
     const id = String(Number(m[1]));
 
     const cache = caches.default;

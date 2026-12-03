@@ -14,7 +14,7 @@
   @keyframes egg-wag { 0%,100% { transform: rotate(0) } 20% { transform: rotate(-6deg) } 40% { transform: rotate(5deg) } 60% { transform: rotate(-4deg) } 80% { transform: rotate(3deg) } }
   .egg-wag { animation: egg-wag .7s ease-in-out 2; transform-origin: 30% 70%; }
   @keyframes egg-float { from { transform: translate(-50%, 0); opacity: 1 } to { transform: translate(-50%, -70px); opacity: 0 } }
-  .egg-pop { position: absolute; left: 25%; top: 30%; font: 700 18px "Pixelify Sans", monospace; color: #ffc94a; pointer-events: none; white-space: nowrap;
+  .egg-pop { position: absolute; left: 25%; top: 30%; font: 700 18px "Fredoka", "Inter", sans-serif; color: #ffc94a; pointer-events: none; white-space: nowrap;
     animation: egg-float 1.6s ease-out forwards; z-index: 6; }
   @keyframes egg-fall { to { transform: translateY(110vh) rotate(var(--rot)); } }
   .egg-paw { position: fixed; top: -40px; font-size: 26px; pointer-events: none; z-index: 100; animation: egg-fall var(--dur) linear forwards; }

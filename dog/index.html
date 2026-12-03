@@ -26,7 +26,10 @@
 #spotlight[open] > summary { border-color: var(--accent); }
 #spotlight > .lede { margin: 14px 0 12px; }
 @media (prefers-reduced-motion: reduce) { #spotlight > summary::after { transition: none; } }
-.spot-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; }
+/* Columns, not grid rows: each card follows right under the one above it, so a short card
+   never leaves a gap while its neighbour finishes. One column on phones. */
+.spot-list { columns: 300px; column-gap: 14px; }
+.spot-list > .card { break-inside: avoid; display: inline-block; width: 100%; margin: 0 0 14px; vertical-align: top; }
 </style>
 </head>
 <body>

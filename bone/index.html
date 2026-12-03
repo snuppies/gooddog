@@ -7,52 +7,81 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="canonical" href="https://gooddog.cc/bone/">
 <title>Golden Bone Solver for Dog Online · Good Dog</title>
-<meta name="description" content="Fan-made solver for the Golden Bone sliding-block puzzle in Dog Online: copy your board and see the fewest moves to free the bone.">
+<meta name="description" content="Fan-made solver for the Golden Bone sliding-block puzzle in Dog Online: copy your Easy, Hard or Insane board (or build your own) and step through the fewest moves to free the bone.">
 <link rel="stylesheet" href="../assets/site.css?v=20261203b">
 <style>
 .wrap { max-width: 600px; }
-.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-.board-wrap { position: relative; width: 100%; max-width: 440px; margin: 0 auto; padding-right: 34px; }
-.stage { position: relative; padding: 10px; background: #0f1426; border: 3px solid var(--line); border-radius: 16px; }
-.board { position: relative; display: grid; gap: 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
-.cell { aspect-ratio: 1; background: var(--panel); border-radius: 8px; }
-.cell.ok { background: #2f5a3a; }
-.cell.bad { background: #5a2f36; }
-.piece { position: relative; z-index: 1; border-radius: 10px; display: flex; align-items: center; justify-content: center;
-  font: 700 18px var(--display); color: #11162a; box-shadow: inset 0 -5px 0 rgba(0,0,0,.25); }
-.editing .piece { cursor: pointer; }
-.editing .piece:hover { filter: brightness(1.15); outline: 2px dashed #fff; outline-offset: -4px; }
-.bone { background: var(--mark); }
-.bone svg { width: 70%; max-height: 60%; }
-.wall { background: #3a3f52; box-shadow: inset 0 0 0 3px #2a2e3d; color: #6b7088; }
-.piece.next { outline: 3px solid #fff; outline-offset: 2px; }
-.piece .arrow { position: absolute; font: 700 22px var(--body); color: #fff; text-shadow: 0 1px 3px #000; }
-.exit { position: absolute; right: 0; width: 34px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  font: 700 11px var(--display); color: var(--mark); letter-spacing: .08em; }
-.exit::before { content: ""; width: 6px; height: 70%; background: var(--mark); border-radius: 3px; box-shadow: 0 0 12px var(--mark); position: absolute; left: -5px; }
-.exit span { writing-mode: vertical-rl; margin-left: 8px; }
-.garage { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
-.garage h2 { font-size: 16px; margin: 0; }
+:root { --wood-1: #e4bd86; --wood-2: #d3a66c; --frame: #8a5a36; --frame-dark: #5e3a22; --bone: #fbf1dc; --bone-line: #6b4528; }
+/* Board picker: one saved board per daily difficulty */
+.picker { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.pick { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 92px; padding: 8px 12px 6px;
+  font: 700 17px var(--display); letter-spacing: .03em; color: var(--muted); background: var(--panel); border: 2px solid var(--line);
+  border-radius: 14px; cursor: pointer; }
+.pick svg { width: 30px; height: 30px; }
+.pick small { font: 500 11.5px var(--body); color: var(--muted); letter-spacing: 0; }
+.pick:hover { border-color: var(--accent); }
+.pick[aria-pressed="true"] { color: var(--fg); border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, var(--panel)); }
+.pick[data-slot="easy"] { --c: #7ad35c; } .pick[data-slot="hard"] { --c: #f5a63a; } .pick[data-slot="insane"] { --c: #f0605a; }
+/* Toy box */
+.toybox { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.toybox h2 { font-size: 16px; margin: 0; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 18px; align-items: end; }
 .shelf .group { display: flex; flex-direction: column; gap: 6px; }
 .shelf .group > span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
-.shelf .row { display: flex; gap: 8px; align-items: flex-end; }
-.gp { --u: 30px; display: grid; gap: 3px; cursor: grab; touch-action: none; padding: 3px; border-radius: 10px; border: 2px solid transparent; background: none; }
+.shelf .items { display: flex; gap: 8px; align-items: flex-end; }
+.gp { position: relative; padding: 0; cursor: grab; touch-action: none; border-radius: 10px; border: 2px solid transparent;
+  background: color-mix(in srgb, var(--wood-1) 22%, transparent); }
 .gp.armed { border-color: #fff; }
-.gp .piece { width: 100%; height: 100%; font-size: 13px; }
-.ghost { position: fixed; z-index: 50; pointer-events: none; opacity: .85; display: grid; }
-.ghost .piece { width: 100%; height: 100%; }
-.answer { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
-.big { font: 700 22px/1.15 var(--display); }
-.big b { color: var(--mark); }
-.player { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.player .btn { min-width: 44px; }
-.pos { font: 600 15px var(--body); font-variant-numeric: tabular-nums; min-width: 64px; text-align: center; }
-.moves { margin: 0; padding-left: 22px; columns: 2; column-gap: 24px; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--muted); }
+.gp .piece { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ghost { position: fixed; z-index: 50; pointer-events: none; opacity: .9; }
+.ghost .piece { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Board */
+.frame { position: relative; overflow: hidden; width: 100%; max-width: 460px; margin: 0 auto; padding: 18px; border-radius: 18px;
+  background: linear-gradient(160deg, #9b6a42, var(--frame) 45%, var(--frame-dark));
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.18), inset 0 -4px 0 rgba(0,0,0,.25), 0 10px 26px rgba(0,0,0,.35); }
+.board { position: relative; aspect-ratio: 1; border-radius: 6px; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: repeating-conic-gradient(var(--wood-1) 0 25%, var(--wood-2) 0 50%) 0 0 / calc(100% / 3) calc(100% / 3);
+  box-shadow: inset 0 3px 8px rgba(60,30,10,.45); }
+.spot { position: absolute; border-radius: 6px; pointer-events: none; }
+.spot.ok { background: rgba(122,227,92,.45); } .spot.bad { background: rgba(255,90,80,.45); }
+.piece { position: absolute; padding: 1.2%; display: block; }
+.piece svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.piece .lbl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font: 700 clamp(11px, 2.6vw, 15px) var(--display); color: var(--bone-line); pointer-events: none; }
+.board.anim .piece { transition: left .32s cubic-bezier(.3,.7,.3,1), top .32s cubic-bezier(.3,.7,.3,1), opacity .32s; }
+.editing .piece { cursor: pointer; }
+.editing .piece:hover { filter: brightness(1.08) drop-shadow(0 0 4px #fff); }
+.piece.gold svg { filter: drop-shadow(0 0 6px rgba(246,196,69,.85)); }
+.piece.now { z-index: 3; }
+.piece.now svg { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #fff); }
+.piece.target { opacity: .4; pointer-events: none; z-index: 2; }
+.piece.target svg { filter: none; }
+.piece.out { opacity: 0; }
+.exit { position: absolute; left: 100%; width: 18px; display: flex; align-items: center; justify-content: center;
+  background: var(--wood-2); border-radius: 0 6px 6px 0; box-shadow: inset 0 3px 6px rgba(60,30,10,.4); pointer-events: none; }
+.exit svg { width: 12px; height: 12px; fill: var(--mark); filter: drop-shadow(0 0 4px var(--mark)); }
+/* Buttons under the board */
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.bar .left { display: flex; gap: 8px; flex-wrap: wrap; }
+.player { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.steps { display: flex; gap: 14px; align-items: center; }
+.steps .btn { min-width: 84px; font: 700 15px var(--display); letter-spacing: .03em; }
+.btn.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.pos { font: 700 17px var(--display); font-variant-numeric: tabular-nums; min-width: 66px; text-align: center; }
+.scrub { width: min(100%, 400px); accent-color: var(--mark); }
+.status { font: 700 20px/1.2 var(--display); text-align: center; }
+.status b { color: var(--mark); }
+.tip { color: var(--muted); font-size: 14px; text-align: center; margin: 0; min-height: 1.5em; }
+details.list { width: 100%; }
+details.list summary { cursor: pointer; color: var(--muted); font-size: 13.5px; text-align: center; }
+.moves { margin: 8px 0 0; padding-left: 22px; columns: 2; column-gap: 24px; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--muted); }
 .moves li { cursor: pointer; }
 .moves li.now { color: var(--fg); font-weight: 600; }
-.help { color: var(--muted); font-size: 13.5px; display: flex; flex-direction: column; gap: 6px; }
-.help p { margin: 0; }
+.help { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; color: var(--muted); font-size: 13.5px; }
+.help h2 { font-size: 16px; color: var(--fg); margin: 0 0 6px; }
+.help p { margin: 0 0 6px; } .help p:last-child { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .board.anim .piece { transition: none; } }
 </style>
 </head>
 <body>
@@ -73,23 +102,23 @@
   </header>
   <section>
     <h1>Golden Bone Solver</h1>
-    <p class="lede">Drag blocks from the toy box down onto the board to copy your puzzle. The golden bone has to slide out of the exit on the right.</p>
+    <p class="lede">Build your board from today's puzzle (or make up your own), then step through the fewest moves to slide the golden bone out of the exit.</p>
   </section>
 
-  <section class="garage" id="garage" aria-label="Toy box">
+  <nav class="picker" id="picker" aria-label="Your boards"></nav>
+
+  <section class="toybox" id="toybox" aria-label="Toy box">
     <h2>Toy box</h2>
     <div class="shelf" id="shelf"></div>
-    <p class="muted" id="hint" style="margin:0">Drag a block onto the board, or tap it and then tap a square. Tap a block on the board to remove it.</p>
+    <p class="muted" id="hint" style="margin:0"></p>
   </section>
 
-  <div class="board-wrap">
-    <div class="stage"><div class="board editing" id="board" aria-label="Puzzle board"></div></div>
-    <div class="exit" id="exit" aria-hidden="true"><span>EXIT</span></div>
+  <div class="frame" id="frame">
+    <div class="board editing" id="board" aria-label="Puzzle board"></div>
   </div>
 
-
   <div class="bar" id="editbar">
-    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="left">
       <button type="button" class="btn" id="sample">Sample</button>
       <button type="button" class="btn" id="clear">Clear</button>
       <button type="button" class="btn" id="share">Share</button>
@@ -97,23 +126,29 @@
     <button type="button" class="btn primary" id="solve">Solve!</button>
   </div>
 
-  <section class="answer" id="answer" aria-live="polite" hidden>
-    <div class="big" id="head"></div>
-    <div class="player" id="player">
-      <button type="button" class="btn" id="first" aria-label="First">⏮</button>
-      <button type="button" class="btn" id="prev" aria-label="Back">◀</button>
+  <section class="player" id="player" aria-live="polite" hidden>
+    <div class="status" id="status"></div>
+    <div class="steps" id="steps">
+      <button type="button" class="btn" id="prev">Back</button>
       <span class="pos" id="pos"></span>
-      <button type="button" class="btn" id="next" aria-label="Next">▶</button>
-      <button type="button" class="btn" id="last" aria-label="Last">⏭</button>
-      <button type="button" class="btn" id="edit">Edit</button>
+      <button type="button" class="btn go" id="next">Next</button>
     </div>
-    <ol class="moves" id="moves"></ol>
-    <div class="muted" id="note"></div>
+    <input type="range" class="scrub" id="scrub" min="0" value="0" aria-label="Jump to move">
+    <p class="tip" id="tip"></p>
+    <div class="bar" style="justify-content:center">
+      <button type="button" class="btn" id="restart">Start over</button>
+      <button type="button" class="btn" id="edit">Edit board</button>
+      <button type="button" class="btn" id="share2">Share</button>
+    </div>
+    <details class="list"><summary>All moves</summary><ol class="moves" id="moves"></ol></details>
   </section>
 
-  <div class="help">
-    <p>Blocks only slide the way they're long. Each move slides one block as far as it goes in the list. The white outline and arrow show the block to move next.</p>
-  </div>
+  <section class="help">
+    <h2>How it works</h2>
+    <p>Pick Easy, Hard or Insane and copy that day's board from the game. Each one is saved on this device, so you can set up all three. You can also build any board you like and see if it can be solved.</p>
+    <p>Bones only slide the way they point. Each move slides one bone as far as you like. The glowing bone is the one to move, and its faint copy shows where it goes.</p>
+    <p>Board looks different from the game? Check you picked the right difficulty, and that every bone is the right length.</p>
+  </section>
   <footer>
     <p>A fan-made site. Not affiliated with or endorsed by Dog Online. <a href="../about/">About this site</a>.</p>
     <p>Item, fishing and monster data comes live from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>
@@ -126,13 +161,14 @@
   const $ = (id) => document.getElementById(id);
   const board = $("board");
   const n = 6, exit = "right";
-  const COLORS = ["#7ab8f5", "#f59a9a", "#9be39b", "#c9a7f5", "#f5c48a", "#8fe0d6", "#f5a7d8", "#b7c4e0", "#d9e38a", "#e0b39b"];
-  const BONE_SVG = '<svg viewBox="0 0 100 40" aria-hidden="true"><path fill="#fff8e1" stroke="#8a5a00" stroke-width="4" d="M22 12h56a10 10 0 1 1 8 14a10 10 0 1 1-8 2H22a10 10 0 1 1-8-2a10 10 0 1 1 8-14z"/></svg>';
+  const SLOTS = [
+    { id: "easy", name: "Easy" }, { id: "hard", name: "Hard" }, { id: "insane", name: "Insane" },
+  ];
   // Toy box: what can be dragged onto the board.
   const KINDS = [
     { group: "Golden bone", items: [{ len: 2, h: true, bone: true }] },
-    { group: "Blocks (2 sq)", items: [{ len: 2, h: true }, { len: 2, h: false }] },
-    { group: "Long blocks (3 sq)", items: [{ len: 3, h: true }, { len: 3, h: false }] },
+    { group: "Bones (2 squares)", items: [{ len: 2, h: true }, { len: 2, h: false }] },
+    { group: "Long bones (3 squares)", items: [{ len: 3, h: true }, { len: 3, h: false }] },
     { group: "Rock (stays put)", items: [{ len: 1, h: true, wall: true }] },
   ];
   // In-game puzzle, 2026-11-27.
@@ -143,8 +179,10 @@
     { r: 3, c: 0, len: 2, h: true }, { r: 3, c: 2, len: 2, h: false }, { r: 4, c: 3, len: 3, h: true },
     { r: 4, c: 0, len: 2, h: false }, { r: 5, c: 1, len: 2, h: true }, { r: 5, c: 3, len: 2, h: true },
   ];
+  const HINT = "Drag a bone onto the board, or tap it and then tap a square. Tap a bone on the board to take it off.";
 
-  let pieces = [], mode = "edit", solution = null, pos = 0, armed = null;
+  let boards = { easy: [], hard: [], insane: [] }, slot = "easy";
+  let pieces = boards.easy, mode = "edit", solution = null, pos = 0, armed = null;
 
   const cellsOf = (p, at) => {
     const out = [], s = at == null ? (p.h ? p.c : p.r) : at;
@@ -160,14 +198,17 @@
     const g = owner();
     return cellsOf(p).every(([r, c]) => r >= 0 && c >= 0 && r < n && c < n && (g[r][c] < 0 || (ignoreBone && pieces[g[r][c]].bone)));
   }
-  function save() { try { localStorage.setItem("bone:v2", JSON.stringify(pieces)); } catch (e) {} }
+  function save() {
+    boards[slot] = pieces;
+    try { localStorage.setItem("bone:v3", JSON.stringify({ slot, boards })); } catch (e) {}
+  }
 
-  // ---- solver: breadth-first search; one move = slide one block any distance
+  // ---- solver: breadth-first search; one move = slide one bone any distance
   function solve() {
     const bi = pieces.findIndex((p) => p.bone);
     if (bi < 0) return { error: "Put the golden bone on the board first." };
     const bone = pieces[bi];
-    if (!bone.h) return { error: "The bone has to lie sideways to reach the exit." };
+    if (!bone.h) return { error: "The golden bone has to lie sideways to reach the exit." };
     const goal = n - bone.len;
     const movers = pieces.map((p, i) => (p.wall ? -1 : i)).filter((i) => i >= 0);
     const fixed = Array(n * n).fill(false);
@@ -182,7 +223,7 @@
         if (s[bi] === goal) {
           const moves = []; let cur = s, info;
           while ((info = seen.get(key(cur)))) { moves.push({ piece: info.piece, dist: info.dist, after: cur }); cur = info.from; }
-          return { start, moves: moves.reverse() };
+          return { start, moves: moves.reverse(), bi };
         }
         const grid = fixed.slice();
         movers.forEach((i) => cellsOf(pieces[i], s[i]).forEach(([r, c]) => { grid[r * n + c] = true; }));
@@ -205,97 +246,159 @@
       }
       frontier = nextF;
     }
-    return { error: "No way to free the bone on this board. Double-check it matches the game." };
+    return { error: "There's no way to free the golden bone on this board. Double-check it matches the game." };
   }
 
   // ---- drawing -----------------------------------------------------------
-  const label = (i) => (pieces[i].bone ? "Bone" : pieces[i].wall ? "Rock" : String.fromCharCode(65 + pieces.slice(0, i).filter((p) => !p.bone && !p.wall).length));
+  const SVGNS = "http://www.w3.org/2000/svg";
+  // A bone drawn along a len×1 box (or 1×len when upright): an outline pass, then a fill pass on top.
+  function boneSVG(len, h, gold) {
+    const W = len * 100, fill = gold ? "#F6C445" : "var(--bone)", line = gold ? "#8a5300" : "var(--bone-line)", shine = gold ? "#fff3b0" : "#ffffff";
+    const shapes = (attrs) =>
+      '<g ' + attrs + '><circle cx="24" cy="31" r="19"/><circle cx="24" cy="69" r="19"/><circle cx="' + (W - 24) + '" cy="31" r="19"/>' +
+      '<circle cx="' + (W - 24) + '" cy="69" r="19"/><rect x="24" y="36" width="' + (W - 48) + '" height="28" rx="6"/></g>';
+    const art = shapes('fill="' + line + '" stroke="' + line + '" stroke-width="12" stroke-linejoin="round"') + shapes('fill="' + fill + '"') +
+      '<rect x="34" y="41" width="' + (W - 68) + '" height="6" rx="3" fill="' + shine + '" opacity=".65"/>' +
+      '<circle cx="18" cy="24" r="6" fill="' + shine + '" opacity=".6"/><circle cx="' + (W - 30) + '" cy="24" r="6" fill="' + shine + '" opacity=".6"/>';
+    return '<svg xmlns="' + SVGNS + '" viewBox="0 0 ' + (h ? W + " 100" : "100 " + W) + '" aria-hidden="true">' +
+      (h ? art : '<g transform="translate(100 0) rotate(90)">' + art + "</g>") + "</svg>";
+  }
+  const ROCK_SVG = '<svg xmlns="' + SVGNS + '" viewBox="0 0 100 100" aria-hidden="true"><path d="M18 70 L12 44 L30 20 L60 14 L84 30 L90 62 L72 86 L36 88 Z" fill="#8d8f9c" stroke="#4a4c58" stroke-width="7" stroke-linejoin="round"/><path d="M32 30 L56 24 L70 34" fill="none" stroke="#c3c5cf" stroke-width="6" stroke-linecap="round"/></svg>';
+  const PAW = '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="var(--c)"><ellipse cx="20" cy="27" rx="9" ry="7.5"/><circle cx="9" cy="17" r="4.2"/><circle cx="16" cy="10" r="4.2"/><circle cx="24" cy="10" r="4.2"/><circle cx="31" cy="17" r="4.2"/></g></svg>';
+  const ARROW = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1 L10 6 L3 11 Z"/></svg>';
+
+  const label = (i) => (pieces[i].bone ? "Golden bone" : pieces[i].wall ? "Rock" : String.fromCharCode(65 + pieces.slice(0, i).filter((p) => !p.bone && !p.wall).length));
   function dirOf(i, dist) {
     const p = pieces[i];
-    return p.h ? (dist > 0 ? ["right", "→"] : ["left", "←"]) : (dist > 0 ? ["down", "↓"] : ["up", "↑"]);
+    return p.h ? (dist > 0 ? "right" : "left") : (dist > 0 ? "down" : "up");
   }
-  function pieceEl(p, colorIx, text) {
+  function pieceEl(p, text) {
     const el = document.createElement("div");
-    el.className = "piece" + (p.bone ? " bone" : p.wall ? " wall" : "");
-    if (p.bone) el.innerHTML = BONE_SVG;
-    else if (p.wall) el.textContent = "■";
-    else { el.style.background = COLORS[colorIx % COLORS.length]; if (text) el.textContent = text; }
+    el.className = "piece" + (p.bone ? " gold" : p.wall ? " rock" : "");
+    el.innerHTML = p.wall ? ROCK_SVG : boneSVG(p.len, p.h, p.bone);
+    if (text) el.append(Object.assign(document.createElement("span"), { className: "lbl", textContent: text }));
     return el;
   }
+  function placeEl(el, p, at) {
+    const r = p.h ? p.r : at, c = p.h ? at : p.c, u = 100 / n;
+    el.style.left = c * u + "%"; el.style.top = r * u + "%";
+    el.style.width = (p.h ? p.len : 1) * u + "%"; el.style.height = (p.h ? 1 : p.len) * u + "%";
+  }
 
-  function render() {
-    board.style.gridTemplateColumns = "repeat(" + n + ", 1fr)";
-    board.classList.toggle("editing", mode === "edit");
+  let els = [], target = null, built = null;
+  function buildBoard() {
     board.textContent = "";
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      const d = document.createElement("div"); d.className = "cell";
-      d.style.gridRow = r + 1; d.style.gridColumn = c + 1; d.dataset.cell = r * n + c;
-      board.append(d);
+    els = pieces.map((p, i) => {
+      const el = pieceEl(p, p.bone || p.wall ? "" : label(i));
+      el.dataset.piece = i; el.setAttribute("aria-label", label(i));
+      board.append(el); return el;
+    });
+    const bone = pieces.find((p) => p.bone);
+    if (bone && bone.h) {
+      const ex = document.createElement("div"); ex.className = "exit"; ex.innerHTML = ARROW; ex.setAttribute("aria-hidden", "true");
+      ex.style.top = bone.r * 100 / n + "%"; ex.style.height = 100 / n + "%";
+      board.append(ex);
     }
-    const state = mode === "solve" && solution.moves ? (pos === 0 ? solution.start : solution.moves[pos - 1].after) : null;
-    const next = mode === "solve" && solution.moves && pos < solution.moves.length ? solution.moves[pos] : null;
-    let ci = 0;
+    target = null; built = pieces;
+  }
+
+  function render(animate) {
+    const solving = mode === "solve";
+    board.classList.toggle("editing", !solving);
+    board.classList.toggle("anim", !!animate);
+    if (built !== pieces || els.length !== pieces.length) buildBoard();
+    const ok = solving && solution.moves;
+    const state = ok ? (pos === 0 ? solution.start : solution.moves[pos - 1].after) : null;
+    const next = ok && pos < solution.moves.length ? solution.moves[pos] : null;
+    const done = ok && pos === solution.moves.length;
     pieces.forEach((p, i) => {
       const at = state ? state[i] : (p.h ? p.c : p.r);
-      const el = pieceEl(p, p.bone || p.wall ? 0 : ci++, label(i));
-      const r = p.h ? p.r : at, c = p.h ? at : p.c;
-      el.style.gridRow = (r + 1) + " / span " + (p.h ? 1 : p.len);
-      el.style.gridColumn = (c + 1) + " / span " + (p.h ? p.len : 1);
-      el.dataset.piece = i;
-      el.setAttribute("aria-label", label(i));
-      if (next && next.piece === i) {
-        el.classList.add("next");
-        const a = document.createElement("span"); a.className = "arrow"; a.textContent = dirOf(i, next.dist)[1]; el.append(a);
-      }
-      board.append(el);
+      placeEl(els[i], p, done && p.bone ? n + 0.6 : at);
+      els[i].classList.toggle("now", !!next && next.piece === i);
+      els[i].classList.toggle("out", done && !!p.bone);
     });
-    // Exit marker lines up with the bone's row.
-    const bone = pieces.find((p) => p.bone), ex = $("exit");
-    const row = bone ? bone.r : 2;
-    const cellPx = (board.clientWidth - 4 * (n - 1)) / n;
-    ex.style.top = (13 + row * (cellPx + 4)) + "px"; ex.style.height = cellPx + "px";
-    renderAnswer();
+    if (target) { target.remove(); target = null; }
+    if (next) {
+      const p = pieces[next.piece];
+      target = pieceEl(p, ""); target.classList.add("target");
+      placeEl(target, p, next.after[next.piece]);
+      board.append(target);
+    }
+    renderPlayer(next);
+    drawPicker();
   }
 
-  function renderAnswer() {
+  function renderPlayer(next) {
     const solving = mode === "solve";
-    $("answer").hidden = !solving;
-    $("editbar").hidden = solving; $("garage").hidden = solving;
+    $("player").hidden = !solving;
+    $("editbar").hidden = solving; $("toybox").hidden = solving;
     if (!solving) return;
-    const list = $("moves"); list.textContent = ""; $("note").textContent = "";
-    if (solution.error) { $("head").textContent = "No answer"; $("note").textContent = solution.error; $("player").hidden = false; $("pos").textContent = ""; ["first", "prev", "next", "last"].forEach((id) => { $(id).disabled = true; }); return; }
+    const list = $("moves"); list.textContent = "";
+    const steps = [$("steps"), $("scrub"), list.closest("details")];
+    if (solution.error) {
+      $("status").textContent = "No answer";
+      $("tip").textContent = solution.error;
+      steps.forEach((el) => { el.hidden = true; });
+      return;
+    }
+    steps.forEach((el) => { el.hidden = false; });
     const m = solution.moves;
-    $("head").innerHTML = m.length ? "Fewest moves: <b>" + m.length + "</b>" : "The bone is already free!";
-    $("pos").textContent = pos + " / " + m.length;
-    $("first").disabled = $("prev").disabled = pos === 0;
-    $("next").disabled = $("last").disabled = pos >= m.length;
+    $("status").innerHTML = m.length ? "Fewest moves: <b>" + m.length + "</b>" : "The golden bone is already free!";
+    $("pos").textContent = Math.min(pos + 1, m.length) + " / " + m.length;
+    if (pos >= m.length) $("pos").textContent = "Done!";
+    $("prev").disabled = pos === 0;
+    $("next").disabled = pos >= m.length;
+    $("scrub").max = m.length; $("scrub").value = pos;
+    $("tip").textContent = next
+      ? "Slide " + (pieces[next.piece].bone ? "the golden bone" : "bone " + label(next.piece)) + " " + dirOf(next.piece, next.dist) + " " + Math.abs(next.dist) + (Math.abs(next.dist) === 1 ? " square" : " squares") + "."
+      : m.length ? "The golden bone is out! 🎉" : "";
     m.forEach((mv, i) => {
       const li = document.createElement("li");
-      const [w] = dirOf(mv.piece, mv.dist);
-      li.textContent = label(mv.piece) + " " + w + " " + Math.abs(mv.dist);
+      li.textContent = (pieces[mv.piece].bone ? "Gold" : label(mv.piece)) + " " + dirOf(mv.piece, mv.dist) + " " + Math.abs(mv.dist);
       if (i === pos) li.className = "now";
-      li.addEventListener("click", () => { pos = i; render(); });
+      li.addEventListener("click", () => go(i));
       list.append(li);
     });
-    if (pos >= m.length && m.length) $("note").textContent = "The bone is out! 🎉";
+  }
+  function go(p) { const max = solution && solution.moves ? solution.moves.length : 0; pos = Math.max(0, Math.min(max, p)); render(true); }
+
+  // ---- board picker --------------------------------------------------------
+  function drawPicker() {
+    const nav = $("picker");
+    if (!nav.childElementCount) {
+      for (const s of SLOTS) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "pick"; b.dataset.slot = s.id;
+        b.innerHTML = PAW + "<span>" + s.name + "</span><small></small>";
+        b.addEventListener("click", () => switchSlot(s.id));
+        nav.append(b);
+      }
+    }
+    for (const b of nav.children) {
+      const id = b.dataset.slot, count = boards[id].filter((p) => !p.wall).length;
+      b.setAttribute("aria-pressed", String(id === slot));
+      b.querySelector("small").textContent = count ? count + (count === 1 ? " bone" : " bones") : "empty";
+    }
+  }
+  function switchSlot(id) {
+    boards[slot] = pieces; slot = id; pieces = boards[id];
+    mode = "edit"; solution = null; pos = 0; armed = null; markArmed();
+    history.replaceState(null, "", location.pathname + location.search);
+    save(); render();
   }
 
-  // ---- toy box: drag (or tap) a block onto the board ----------------------
+  // ---- toy box: drag (or tap) a bone onto the board ----------------------
   function drawShelf() {
     const shelf = $("shelf"); shelf.textContent = "";
-    let ci = 0;
+    const U = 30;
     for (const k of KINDS) {
       const g = document.createElement("div"); g.className = "group";
       g.append(Object.assign(document.createElement("span"), { textContent: k.group }));
-      const row = document.createElement("div"); row.className = "row";
+      const row = document.createElement("div"); row.className = "items";
       for (const item of k.items) {
         const b = document.createElement("button"); b.type = "button"; b.className = "gp";
-        b.style.gridTemplateColumns = "repeat(" + (item.h ? item.len : 1) + ", var(--u))";
-        b.style.gridTemplateRows = "repeat(" + (item.h ? 1 : item.len) + ", var(--u))";
-        const el = pieceEl(item, item.bone || item.wall ? 0 : ci++);
-        el.style.gridColumn = "1 / -1"; el.style.gridRow = "1 / -1";
-        b.append(el);
-        b.setAttribute("aria-label", k.group + (item.len > 1 ? (item.h ? ", sideways" : ", upright") : ""));
+        b.style.width = (item.h ? item.len : 1) * U + 4 + "px"; b.style.height = (item.h ? 1 : item.len) * U + 4 + "px";
+        b.append(pieceEl(item));
+        b.setAttribute("aria-label", k.group + (item.len > 1 && !item.bone ? (item.h ? ", sideways" : ", upright") : ""));
         b.addEventListener("pointerdown", (ev) => startDrag(ev, item, b));
         b.addEventListener("click", () => { armed = armed && armed.item === item ? null : { item, button: b }; markArmed(); });
         row.append(b);
@@ -305,7 +408,7 @@
   }
   function markArmed() {
     document.querySelectorAll(".gp").forEach((b) => b.classList.toggle("armed", !!armed && armed.button === b));
-    $("hint").textContent = armed ? "Now tap the square where its top-left end goes." : "Drag a block onto the board, or tap it and then tap a square. Tap a block on the board to remove it.";
+    $("hint").textContent = armed ? "Now tap the square where its top or left end goes." : HINT;
   }
   function cellAt(x, y) {
     const rect = board.getBoundingClientRect();
@@ -315,25 +418,29 @@
   function place(item, at) {
     const p = Object.assign({ r: at.r, c: at.c }, item);
     if (!fits(p, p.bone)) return false;
-    if (p.bone) pieces = pieces.filter((q) => !q.bone);
+    pieces = pieces.filter((q) => !(p.bone && q.bone));
     pieces.push(p); save(); render();
     return true;
   }
   function preview(item, at) {
-    board.querySelectorAll(".cell").forEach((c) => c.classList.remove("ok", "bad"));
+    board.querySelectorAll(".spot").forEach((s) => s.remove());
     if (!at) return;
-    const p = Object.assign({ r: at.r, c: at.c }, item), ok = fits(p, p.bone);
-    cellsOf(p).forEach(([r, c]) => { const el = board.querySelector('[data-cell="' + (r * n + c) + '"]'); if (el && r < n && c < n) el.classList.add(ok ? "ok" : "bad"); });
+    const p = Object.assign({ r: at.r, c: at.c }, item), ok = fits(p, p.bone), u = 100 / n;
+    cellsOf(p).forEach(([r, c]) => {
+      if (r >= n || c >= n) return;
+      const s = document.createElement("div"); s.className = "spot " + (ok ? "ok" : "bad");
+      Object.assign(s.style, { left: c * u + "%", top: r * u + "%", width: u + "%", height: u + "%" });
+      board.prepend(s);
+    });
   }
   let drag = null;
   function startDrag(ev, item, button) {
     if (mode !== "edit") return;
-    const rect = button.getBoundingClientRect();
-    drag = { item, x0: ev.clientX, y0: ev.clientY, offX: 0, offY: 0, ghost: null, moved: false, id: ev.pointerId, button, rect };
+    drag = { item, x0: ev.clientX, y0: ev.clientY, offX: 0, offY: 0, ghost: null, moved: false, id: ev.pointerId, button, rect: button.getBoundingClientRect() };
     try { button.setPointerCapture(ev.pointerId); } catch (e) {}
   }
   function dragAnchor(ev, d = drag) {
-    // Which board square sits under the block's first (top/left) square.
+    // Which board square sits under the bone's first (top/left) square.
     const unit = board.clientWidth / n;
     return cellAt(ev.clientX - d.offX + unit / 2, ev.clientY - d.offY + unit / 2);
   }
@@ -344,11 +451,10 @@
       drag.moved = true; armed = null; markArmed();
       const unit = board.clientWidth / n, w = (drag.item.h ? drag.item.len : 1) * unit, h = (drag.item.h ? 1 : drag.item.len) * unit;
       // Keep the grab point under the finger, scaled to board size.
-      const fx = (drag.x0 - drag.rect.left) / drag.rect.width, fy = (drag.y0 - drag.rect.top) / drag.rect.height;
-      drag.offX = fx * w; drag.offY = fy * h;
+      drag.offX = ((drag.x0 - drag.rect.left) / drag.rect.width) * w; drag.offY = ((drag.y0 - drag.rect.top) / drag.rect.height) * h;
       const gh = document.createElement("div"); gh.className = "ghost";
-      Object.assign(gh.style, { width: w - 4 + "px", height: h - 4 + "px" });
-      gh.append(pieceEl(drag.item, 0)); document.body.append(gh); drag.ghost = gh;
+      Object.assign(gh.style, { width: w + "px", height: h + "px" });
+      gh.append(pieceEl(drag.item)); document.body.append(gh); drag.ghost = gh;
     }
     ev.preventDefault();
     drag.ghost.style.left = ev.clientX - drag.offX + "px"; drag.ghost.style.top = ev.clientY - drag.offY + "px";
@@ -357,7 +463,7 @@
   document.addEventListener("pointerup", (ev) => {
     if (!drag || ev.pointerId !== drag.id) return;
     const d = drag; drag = null;
-    if (!d.moved) return; // a tap: the click handler arms the block
+    if (!d.moved) return; // a tap: the click handler arms the bone
     d.ghost.remove(); preview(null, null);
     const at = dragAnchor(ev, d);
     if (at && !place(d.item, at)) flash("That spot is taken or too close to the edge.");
@@ -368,7 +474,7 @@
   board.addEventListener("click", (ev) => {
     if (mode !== "edit") return;
     const pe = ev.target.closest(".piece");
-    if (pe) { pieces.splice(Number(pe.dataset.piece), 1); save(); render(); return; }
+    if (pe && pe.dataset.piece != null) { pieces = pieces.filter((_, i) => i !== Number(pe.dataset.piece)); save(); render(); return; }
     const at = cellAt(ev.clientX, ev.clientY);
     if (armed && at && !place(armed.item, at)) flash("That spot is taken or too close to the edge.");
   });
@@ -376,46 +482,64 @@
   function flash(msg) { $("hint").textContent = msg; clearTimeout(flashT); flashT = setTimeout(markArmed, 2200); }
 
   // ---- buttons -----------------------------------------------------------
-  $("solve").addEventListener("click", () => { solution = solve(); pos = 0; mode = "solve"; armed = null; markArmed(); render(); $("answer").scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+  $("solve").addEventListener("click", () => {
+    solution = solve(); pos = 0; mode = "solve"; armed = null; markArmed(); render();
+    $("frame").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
   $("edit").addEventListener("click", () => { mode = "edit"; render(); });
-  $("first").addEventListener("click", () => { pos = 0; render(); });
-  $("prev").addEventListener("click", () => { if (pos > 0) { pos--; render(); } });
-  $("next").addEventListener("click", () => { if (solution.moves && pos < solution.moves.length) { pos++; render(); } });
-  $("last").addEventListener("click", () => { if (solution.moves) { pos = solution.moves.length; render(); } });
+  $("restart").addEventListener("click", () => go(0));
+  $("prev").addEventListener("click", () => go(pos - 1));
+  $("next").addEventListener("click", () => go(pos + 1));
+  $("scrub").addEventListener("input", (ev) => go(Number(ev.target.value)));
   document.addEventListener("keydown", (ev) => {
     if (mode !== "solve" || ev.target.closest("input, textarea")) return;
-    if (ev.key === "ArrowRight") $("next").click();
-    if (ev.key === "ArrowLeft") $("prev").click();
+    if (ev.key === "ArrowRight") { ev.preventDefault(); go(pos + 1); }
+    if (ev.key === "ArrowLeft") { ev.preventDefault(); go(pos - 1); }
   });
   $("sample").addEventListener("click", () => { pieces = SAMPLE.map((p) => Object.assign({}, p)); save(); render(); });
   $("clear").addEventListener("click", () => { pieces = []; save(); render(); });
 
-  // Share links: #6.right.2:1:2:bh,0:0:2:h,... (row:col:length:type per block)
+  // Share links: #hard/6.right.2:1:2:bh,0:0:2:h,... (board, then row:col:length:type per piece)
   function encode() {
-    return n + "." + exit + "." + pieces.map((p) => [p.r, p.c, p.len, (p.bone ? "b" : p.wall ? "w" : "") + (p.h ? "h" : "v")].join(":")).join(",");
+    return slot + "/" + n + "." + exit + "." + pieces.map((p) => [p.r, p.c, p.len, (p.bone ? "b" : p.wall ? "w" : "") + (p.h ? "h" : "v")].join(":")).join(",");
   }
   function decode(h) {
-    const m = /^#6\.right\.([\d:hvbw,]*)$/.exec(h);
+    const m = /^#(?:(easy|hard|insane)\/)?6\.right\.([\d:hvbw,]*)$/.exec(h);
     if (!m) return null;
     const ps = [], seen = new Set();
-    for (const part of m[1].split(",").filter(Boolean)) {
+    for (const part of m[2].split(",").filter(Boolean)) {
       const [r, c, len, t] = part.split(":");
-      if (!/^[bw]?[hv]$/.test(t || "")) return null;
+      if (!/^[bw]?[hv]$/.test(t || "") || !(+len >= 1 && +len <= 3)) return null;
       const p = { r: +r, c: +c, len: +len, h: t.endsWith("h") };
       if (t[0] === "b") p.bone = true;
       if (t[0] === "w") p.wall = true;
       for (const [rr, cc] of cellsOf(p)) { if (!(rr >= 0 && cc >= 0 && rr < n && cc < n) || seen.has(rr + "," + cc)) return null; seen.add(rr + "," + cc); }
       ps.push(p);
     }
-    return ps;
+    if (ps.filter((p) => p.bone).length > 1) return null;
+    return { slot: m[1] || "easy", pieces: ps };
   }
-  $("share").addEventListener("click", (ev) => window.shareBoard(encode(), ev.currentTarget));
+  const share = (ev) => window.shareBoard(encode(), ev.currentTarget);
+  $("share").addEventListener("click", share);
+  $("share2").addEventListener("click", share);
 
+  // ---- start: share link, else saved boards, else the sample --------------
+  const valid = (a) => Array.isArray(a) && a.every((p) => p && Number.isInteger(p.r) && Number.isInteger(p.c) && p.len >= 1 && p.len <= 3);
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem("bone:v2")); } catch (e) {}
-  pieces = decode(location.hash) || (Array.isArray(saved) ? saved : null) || SAMPLE.map((p) => Object.assign({}, p));
+  try { saved = JSON.parse(localStorage.getItem("bone:v3")); } catch (e) {}
+  if (saved && saved.boards) {
+    for (const s of SLOTS) if (valid(saved.boards[s.id])) boards[s.id] = saved.boards[s.id];
+    if (boards[saved.slot]) slot = saved.slot;
+  } else {
+    let old = null;
+    try { old = JSON.parse(localStorage.getItem("bone:v2")); } catch (e) {}
+    boards.easy = valid(old) ? old : SAMPLE.map((p) => Object.assign({}, p));
+  }
+  const linked = decode(location.hash);
+  if (linked) { slot = linked.slot; boards[slot] = linked.pieces; }
+  pieces = boards[slot];
   drawShelf(); markArmed(); render();
-  window.addEventListener("resize", render);
+  if (linked) save();
 })();
 </script>
 <script src="../assets/eggs.js?v=20261203a"></script>

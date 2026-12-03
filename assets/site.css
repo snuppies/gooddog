@@ -2,13 +2,13 @@
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/inter-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Pixelify Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/pixelify-sans-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Pixelify Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/pixelify-sans-latin-700-normal.woff2") format("woff2"); }
-/* Shared look for every page: game-night navy, pixel headings. */
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/fredoka-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/fredoka-latin-700-normal.woff2") format("woff2"); }
+/* Shared look for every page: game-night navy, rounded headings with easy-to-read numbers. */
 :root {
   --bg: #161c30; --panel: #1f2741; --panel-2: #262f4d; --line: #34406a;
   --fg: #eef1fb; --muted: #9aa5c4; --on: #7ae35c; --mark: #ffc94a; --accent: #5b82e6; --bad: #ff8a7a;
-  --display: "Pixelify Sans", "Courier New", monospace;
+  --display: "Fredoka", "Inter", system-ui, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
 }

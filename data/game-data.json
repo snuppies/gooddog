@@ -1,16 +1,12 @@
 {
  "format": 1,
- "updated": "2026-12-02T18:00:00.000Z",
+ "updated": "2026-12-03T10:00:00.000Z",
  "market": {
   "id": "chugging",
   "label": "Chugging along",
   "seen": "2026-12-01T22:00:00.000Z"
  },
  "marketLog": [
-  {
-   "id": "hot",
-   "seen": "2026-12-01T08:00:00.000Z"
-  },
   {
    "id": "chugging",
    "seen": "2026-12-01T22:00:00.000Z"
@@ -39,7 +35,7 @@
   },
   "farmers": {
    "name": "Dogtown Farmers Market",
-   "seen": "2026-12-01T22:00:00.000Z"
+   "seen": "2026-12-03T10:00:00.000Z"
   },
   "fashion": {
    "name": "The Fashion Hut",
@@ -186,6 +182,11 @@
    "name": "Apple",
    "image": "img/items/farm/apple/item_apple.png",
    "value": 20
+  },
+  {
+   "name": "Apple Moth",
+   "image": "img/items/bugs/item_apple_moth.png",
+   "value": 3400
   },
   {
    "name": "Apple Tree Seeds",
@@ -1692,6 +1693,11 @@
    "value": 1
   },
   {
+   "name": "Cyberdog Forcefield",
+   "image": "img/items/weapons/item_cyber_forcefield.gif",
+   "value": 10
+  },
+  {
    "name": "Cybergoth Hair",
    "image": "img/cosmetics/head/clothes_cybergoth_hair.png",
    "value": 200000,
@@ -1762,6 +1768,11 @@
    ]
   },
   {
+   "name": "Dark Paper Starlet",
+   "image": "img/items/other/item_paperstartletdark.png",
+   "value": 10
+  },
+  {
    "name": "Dark Party Background",
    "image": "img/decorations/backgrounds/bg_party_dark.png",
    "value": 1000,
@@ -1809,15 +1820,9 @@
    "value": 100
   },
   {
-   "name": "Diamondone Song",
-   "image": "img/items/decorations/item_cd.png",
-   "value": 1000,
-   "shops": [
-    {
-     "shop": "construction-junction",
-     "price": 1000
-    }
-   ]
+   "name": "Devourer of Crumbs",
+   "image": "img/items/petpets/item_petpetdevourerofcrumbs.png",
+   "value": 4000
   },
   {
    "name": "Dog Dice",
@@ -3007,6 +3012,11 @@
    ]
   },
   {
+   "name": "Io Moth",
+   "image": "img/items/bugs/item_io_moth_idle.png",
+   "value": 2500
+  },
+  {
    "name": "Jazz Background",
    "image": "img/decorations/backgrounds/bg_jazz.png",
    "value": 1000,
@@ -3041,7 +3051,7 @@
   {
    "name": "Knee Surgery Scars",
    "image": "img/cosmetics/pants/clothes_knee_surgery_scars.png",
-   "value": 1,
+   "value": 0,
    "shops": [
     {
      "shop": "clinic",
@@ -3330,6 +3340,17 @@
    "name": "Mayonnaise",
    "image": "img/items/food/item_mayonnaise.png",
    "value": 100
+  },
+  {
+   "name": "Meat Song",
+   "image": "img/items/decorations/item_cd.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "construction-junction",
+     "price": 1000
+    }
+   ]
   },
   {
    "name": "Meltybug",

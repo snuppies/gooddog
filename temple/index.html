@@ -97,8 +97,8 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
   <div class="bar">
     <div class="seg" role="group" aria-label="Board size" id="sizes"></div>
     <div class="seg" role="group" aria-label="What a tap does">
-      <button type="button" id="mode-edit" aria-pressed="true">Copy board</button>
-      <button type="button" id="mode-play" aria-pressed="false">Try moves</button>
+      <button type="button" id="mode-edit" aria-pressed="false">Copy board</button>
+      <button type="button" id="mode-play" aria-pressed="true">Try moves</button>
     </div>
   </div>
 
@@ -143,7 +143,7 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
 
   let n = 5;
   let cells = [];
-  let mode = "edit";
+  let mode = "play";
   let showMarks = true;
   let day = window.GoodDaily.today();
   let freshNote = ""; // shown after the board was cleared for a new day

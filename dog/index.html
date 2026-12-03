@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="canonical" href="https://gooddog.cc/dog/">
 <title>What's That Dog Wearing? · Good Dog</title>
-<meta name="description" content="Type a Dog Online dog's ID number to see every piece of clothing and accessory it's wearing, with links to each item.">
-<link rel="stylesheet" href="../assets/site.css?v=20261129d">
+<meta name="description" content="Type a Dog Online dog's ID number to see every piece of clothing and accessory it's wearing, plus its dog page background, font and song, with links to each item.">
+<link rel="stylesheet" href="../assets/site.css?v=20261201a">
 <style>
 #view { display: flex; flex-direction: column; gap: 14px; }
 .outfit { list-style: none; margin: 10px 0 0; padding: 0; }
@@ -18,6 +18,7 @@
 .outfit a { font-weight: 600; color: var(--fg); }
 .outfit .slot { display: block; font-size: 13px; color: var(--muted); }
 .dog-head h2, .dog-head h3 { margin: 0; font: 700 22px var(--display); }
+.page-head { margin: 16px 0 0; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 #spotlight { margin-top: 28px; }
 #spotlight > summary { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 14px 16px; font: 700 18px var(--display); font-variant-ligatures: none; text-align: center; cursor: pointer; list-style: none; border-radius: 14px; }
 #spotlight > summary::-webkit-details-marker { display: none; }
@@ -47,7 +48,7 @@
   </header>
   <section>
     <h1>What's That Dog Wearing?</h1>
-    <p class="lede">Type a dog's ID number to see every piece of clothing and accessory it has on. The number is at the end of the dog's page address, like dogonline.net/dog/<b>12345</b>. You can paste the whole link too.</p>
+    <p class="lede">Type a dog's ID number to see every piece of clothing and accessory it has on, plus the background, font and song on its dog page. The number is at the end of the dog's page address, like dogonline.net/dog/<b>12345</b>. You can paste the whole link too.</p>
   </section>
 
   <form class="card" id="form" aria-label="Find a dog">
@@ -72,8 +73,8 @@
     <p>Outfits and item pictures are read from the dog's public page on dogonline.net when you search (kept for 15 minutes), and the Fashion Spotlight from the game's home page (kept for an hour). Item names come from the game when the site has seen them, otherwise from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>
   </footer>
 </div>
-<script src="../assets/wiki.js?v=20261129d"></script>
-<script src="../assets/gamedata.js?v=20261129d"></script>
+<script src="../assets/wiki.js?v=20261201a"></script>
+<script src="../assets/gamedata.js?v=20261201a"></script>
 <script>
 (() => {
   "use strict";
@@ -149,7 +150,22 @@
           el("a", { href: "https://dogonline.net/dog/" + id, target: "_blank", rel: "noopener", textContent: "See this dog on Dog Online →" }))),
       worn.length ? list : el("p", { className: "muted", textContent: "This dog isn't wearing anything right now." }));
     if (worn.length) fillOutfit(list, worn, my);
+    const decor = Array.isArray(dog.decor) ? dog.decor.slice().sort((a, b) => DECOR.indexOf(a.type) - DECOR.indexOf(b.type)) : [];
+    if (decor.length) card.append(el("h3", { className: "page-head", textContent: "Dog page decorations" }), el("ul", { className: "outfit" }, ...decor.map(decorRow)));
     return card;
+  }
+
+  // Background, font and song on the dog's page.
+  const DECOR = ["background", "font", "music"];
+  const DECOR_LABEL = { background: "Background", font: "Font", music: "Song" };
+  function decorRow(d) {
+    const tries = [];
+    if (d.image) tries.push(LOOKUP + "/" + d.image);
+    tries.push(W.fileUrl("Item " + d.name + ".png"));
+    const img = el("img", { src: tries.shift(), alt: "", width: 56, height: 56, loading: "lazy" });
+    img.addEventListener("error", () => { if (tries.length) img.src = tries.shift(); else img.style.visibility = "hidden"; });
+    const label = (DECOR_LABEL[d.type] || d.type) + (d.type === "music" && d.locked ? " · locked by the game for copyright reasons" : "");
+    return el("li", null, img, el("span", null, el("a", { href: W.itemHref(d.name), textContent: d.name }), el("span", { className: "slot", textContent: label })));
   }
 
   async function fillOutfit(list, worn, my) {

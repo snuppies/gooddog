@@ -6,21 +6,22 @@
 <link rel="canonical" href="https://gooddog.cc/temple/">
 <title>Temple Tile Solver for Dog Online · Good Dog</title>
 <meta name="description" content="Fan-made solver for the Temple of Dog tile puzzle in Dog Online: copy your board and see the fewest clicks.">
-<link rel="stylesheet" href="../assets/site.css?v=20261203a">
+<link rel="stylesheet" href="../assets/site.css?v=20261203b">
 <style>
-/* Layout: one centered column — board on top, controls and answer beneath; game-night navy, committed single dark look */
+/* Layout: one centered column — board on top, controls and answer beneath; deep navy with gold and cream, committed single dark look */
 :root {
-  --bg: #161c30;
-  --panel: #1f2741;
-  --line: #34406a;
-  --fg: #eef1fb;
-  --muted: #9aa5c4;
+  --bg: #0B1F3B;
+  --panel: #123A63;
+  --line: #2F5F8F;
+  --fg: #FFF2C6;
+  --muted: #B9C7DA;
   --on: #7ae35c;
   --on-deep: #3f9a2c;
   --off: #6b6e78;
   --off-deep: #45474f;
-  --mark: #ffc94a;
-  --accent: #5b82e6;
+  --mark: #F6C445;
+  --accent: #F6C445;
+  --accent-ink: #0B1F3B;
   --display: "Fredoka", "Inter", system-ui, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
@@ -38,7 +39,7 @@ h1 { font: 700 30px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-w
 .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
 .seg button { font: 600 14px var(--body); color: var(--muted); background: none; border: 0; border-radius: 7px; padding: 6px 12px; cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .seg button:focus-visible, .btn:focus-visible, .tile:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
 .btn { font: 600 14px var(--body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 7px 12px; cursor: pointer; }
 .btn:hover { border-color: var(--accent); }

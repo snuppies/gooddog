@@ -275,12 +275,12 @@
     if (spoilerCss || typeof document === "undefined") return;
     spoilerCss = true;
     const st = document.createElement("style");
-    st.textContent = `.gd-spoiler { background: var(--fg, #eef1fb); color: transparent; border-radius: 4px; cursor: pointer; padding: 0 3px; transition: background .15s, color .15s; }
+    st.textContent = `.gd-spoiler { background: var(--fg, #FFF2C6); color: transparent; border-radius: 4px; cursor: pointer; padding: 0 3px; transition: background .15s, color .15s; }
     .gd-spoiler * { visibility: hidden; }
-    .gd-spoiler:hover:not(.shown) { background: var(--muted, #9aa5c4); }
-    .gd-spoiler.shown { background: var(--panel-2, #262f4d); color: inherit; cursor: auto; }
+    .gd-spoiler:hover:not(.shown) { background: var(--muted, #B9C7DA); }
+    .gd-spoiler.shown { background: var(--panel-2, #1C4772); color: inherit; cursor: auto; }
     .gd-spoiler.shown * { visibility: visible; }
-    .gd-spoiler-block { margin: 6px 0 10px; padding: 8px 10px; border: 1px dashed var(--line, #34406a); border-radius: 10px; }
+    .gd-spoiler-block { margin: 6px 0 10px; padding: 8px 10px; border: 1px dashed var(--line, #2F5F8F); border-radius: 10px; }
     .gd-spoiler-block > div { margin-top: 8px; }`;
     document.head.append(st);
   }

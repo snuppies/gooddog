@@ -5,6 +5,9 @@
 // GET /cosmetics           ->  [{ n: wiki page name, t: slot type, x, y, img }]  (from dogonline.wiki)
 // GET /img/cosmetics/...   ->  the game's own picture of a worn item
 // GET /img/breeds/...      ->  the game's own picture of a dog's body (to draw the whole dog)
+// POST /suggest            ->  saves one anonymous note from the Comments & suggestions page
+// GET /inbox               ->  the saved notes, newest first (needs the inbox password)
+// DELETE /inbox/<id>       ->  deletes one note (needs the inbox password)
 //
 // The game's dog pages are public (no login), but the game doesn't let other
 // websites read them from a browser, so this Worker reads one dog for the
@@ -217,13 +220,138 @@ async function gameImage(req, ctx, path) {
   return out;
 }
 
+// ---- Comments & suggestions box ----
+//
+// Visitors leave anonymous notes on gooddog.cc/suggest/. Each note is kept in a
+// Cloudflare KV namespace bound to this Worker as SUGGESTIONS, and only someone who
+// knows the inbox password (a Worker secret named INBOX_PASSWORD, set in the
+// dashboard and never written in this file) can read or delete them.
+//
+// Anonymous on purpose: a note is only the words typed, the topic picked and the
+// hour it arrived. This code never reads the visitor's IP address, browser or
+// cookies, and never writes anything to the logs.
+
+const NOTE_MIN = 3;
+const NOTE_MAX = 2000;
+const NOTES_PER_DAY = 200; // the whole site, all visitors together: a spam brake
+const NOTE_TOPICS = ["Suggestion", "Comment", "Bug report", "Tool idea", "Other"];
+const INBOX_PAGE = 200;
+const PASSWORD_MIN = 12;
+
+function noStore(req, status, body) {
+  return json(req, status, body, { "Cache-Control": "no-store" });
+}
+
+function cleanText(v, max) {
+  return String(v == null ? "" : v)
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "")
+    .replace(/\n{4,}/g, "\n\n\n")
+    .trim()
+    .slice(0, max);
+}
+
+async function saveNote(req, env) {
+  const origin = req.headers.get("Origin");
+  if (!origin || !ALLOWED_ORIGINS.includes(origin)) return noStore(req, 403, { error: "Send notes from gooddog.cc." });
+  if (!env.SUGGESTIONS) return noStore(req, 503, { error: "The suggestions box isn't set up yet." });
+  const raw = await req.text();
+  if (raw.length > 12000) return noStore(req, 413, { error: "That note is too long." });
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch (e) {
+    return noStore(req, 400, { error: "Couldn't read that note." });
+  }
+  if (!body || typeof body !== "object") return noStore(req, 400, { error: "Couldn't read that note." });
+
+  // Spam traps: a hidden field people never see, and a form sent faster than anyone types.
+  // Bots get a cheerful "thanks" so they don't learn anything, but nothing is kept.
+  if (cleanText(body.website, 200) || !(Number(body.ms) >= 2500)) return noStore(req, 200, { ok: true });
+
+  const text = cleanText(body.text, NOTE_MAX + 1);
+  if (text.length < NOTE_MIN) return noStore(req, 400, { error: "Write a few words first." });
+  if (text.length > NOTE_MAX) return noStore(req, 400, { error: "Please keep it under " + NOTE_MAX + " characters." });
+  const topic = NOTE_TOPICS.includes(body.topic) ? body.topic : "Other";
+
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  const countKey = "count:" + day;
+  const count = Number(await env.SUGGESTIONS.get(countKey)) || 0;
+  if (count >= NOTES_PER_DAY) return noStore(req, 429, { error: "The box is full for today. Please try again tomorrow." });
+
+  // Newest first when listed: the key counts down as time goes on.
+  const hour = new Date(Math.floor(now.getTime() / 3600000) * 3600000).toISOString();
+  const rand = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, "0")).join("");
+  const key = "note:" + String(9999999999999 - now.getTime()).padStart(13, "0") + "-" + rand;
+  await env.SUGGESTIONS.put(key, JSON.stringify({ at: hour, topic, text }));
+  await env.SUGGESTIONS.put(countKey, String(count + 1), { expirationTtl: 3 * 24 * 3600 });
+  return noStore(req, 200, { ok: true });
+}
+
+async function sha256(text) {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+}
+
+// Compares the two passwords without leaking, through timing, how much of a guess was right.
+async function samePassword(given, real) {
+  const a = await sha256(given);
+  const b = await sha256(real);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+async function inbox(req, env, url) {
+  const real = env.INBOX_PASSWORD;
+  if (!env.SUGGESTIONS || !real) return noStore(req, 503, { error: "The suggestions box isn't set up yet (see the README)." });
+  if (String(real).length < PASSWORD_MIN) return noStore(req, 503, { error: "The inbox password is too short. Set one of at least " + PASSWORD_MIN + " characters." });
+  const m = /^Bearer (.+)$/.exec(req.headers.get("Authorization") || "");
+  if (!m || !(await samePassword(m[1], String(real)))) {
+    await new Promise((r) => setTimeout(r, 800)); // slows down guessing
+    return noStore(req, 401, { error: "Wrong password." });
+  }
+
+  if (req.method === "GET" && (url.pathname === "/inbox" || url.pathname === "/inbox/")) {
+    const listed = await env.SUGGESTIONS.list({ prefix: "note:", limit: INBOX_PAGE, cursor: url.searchParams.get("cursor") || undefined });
+    const notes = [];
+    for (const k of listed.keys) {
+      const v = await env.SUGGESTIONS.get(k.name);
+      if (!v) continue;
+      try {
+        const n = JSON.parse(v);
+        notes.push({ id: k.name.slice(5), at: n.at, topic: n.topic, text: n.text });
+      } catch (e) {}
+    }
+    return noStore(req, 200, { notes, cursor: listed.list_complete ? null : listed.cursor });
+  }
+
+  const d = /^\/inbox\/([0-9]{13}-[0-9a-f]{8})$/.exec(url.pathname);
+  if (req.method === "DELETE" && d) {
+    await env.SUGGESTIONS.delete("note:" + d[1]);
+    return noStore(req, 200, { ok: true });
+  }
+  return noStore(req, 404, { error: "Use GET /inbox or DELETE /inbox/<id>." });
+}
+
 export default {
   async fetch(req, env, ctx) {
     if (req.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: Object.assign({ "Access-Control-Allow-Methods": "GET", "Access-Control-Max-Age": "86400" }, cors(req)) });
+      return new Response(null, {
+        status: 204,
+        headers: Object.assign({ "Access-Control-Allow-Methods": "GET, POST, DELETE", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Max-Age": "86400" }, cors(req)),
+      });
     }
-    if (req.method !== "GET") return json(req, 405, { error: "Only GET." });
     const url = new URL(req.url);
+
+    // The Comments & suggestions box (see the section further up).
+    if (url.pathname === "/suggest" || url.pathname === "/suggest/") {
+      if (req.method !== "POST") return json(req, 405, { error: "Send notes with POST." });
+      return saveNote(req, env);
+    }
+    if (url.pathname === "/inbox" || url.pathname.startsWith("/inbox/")) return inbox(req, env, url);
+
+    if (req.method !== "GET") return json(req, 405, { error: "Only GET." });
 
     // Pictures of worn items and dog bodies, so the page can show the items and the whole dog.
     if (/^\/img\//.test(url.pathname) && LAYER_IMAGE.test(url.pathname.slice(5)) && !url.pathname.includes("..")) {
@@ -253,7 +381,7 @@ export default {
     }
 
     const m = /^\/dog\/(\d{1,9})\/?$/.exec(url.pathname);
-    if (!m) return json(req, 404, { error: "Use /dog/<number>, /spotlight, /cosmetics, /img/cosmetics/… or /img/breeds/…" });
+    if (!m) return json(req, 404, { error: "Use /dog/<number>, /spotlight, /cosmetics, /img/cosmetics/…, /img/breeds/… or POST /suggest" });
     const id = String(Number(m[1]));
 
     const cache = caches.default;

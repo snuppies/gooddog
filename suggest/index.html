@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="canonical" href="https://gooddog.cc/suggest/">
+<title>Comments &amp; Suggestions · Good Dog</title>
+<meta name="description" content="Leave an anonymous comment, tool idea or bug report for the Good Dog fan site. No name, email or account needed.">
+<link rel="stylesheet" href="../assets/site.css?v=20261203b">
+<style>
+textarea { font: 15px/1.5 var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 9px; padding: 10px 11px; width: 100%; min-width: 0; resize: vertical; }
+textarea:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+#form { display: flex; flex-direction: column; gap: 12px; }
+#form .field { flex: none; }
+.count { font-size: 12.5px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.count.over { color: var(--bad); }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.thanks { text-align: center; padding: 28px 16px; }
+.thanks .paw { font: 700 40px var(--display); color: var(--mark); }
+.thanks h2 { margin-top: 6px; }
+.privacy li { margin: 2px 0; }
+.privacy ul { margin: 6px 0 0; padding-left: 1.2em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../"><picture><source srcset="../assets/logo-sm.png" media="(prefers-reduced-motion: reduce)"><img src="../assets/logo-sm.webp" width="240" height="126" alt="Good Dog"></picture></a>
+    <nav class="nav" aria-label="Tools">
+      <a href="../temple/">Temple</a>
+      <a href="../bone/">Golden Bone</a>
+      <a href="../sell/">Sell prices</a>
+      <a href="../shops/">Shops</a>
+      <a href="../fish/">Fish finder</a>
+      <a href="../monsters/">Monsters</a>
+      <a href="../item/">Items</a>
+      <a href="../dog/">Outfits</a>
+      <a href="../nexus/">Torment Nexus</a>
+      <a href="../about/">About</a>
+    </nav>
+  </header>
+  <section>
+    <h1>Comments &amp; Suggestions</h1>
+    <p class="lede">Got an idea for a new tool, spotted something broken, or just want to say hi? Leave a note. It's completely anonymous: no name, email or account.</p>
+  </section>
+
+  <form class="card" id="form" aria-label="Leave a note" novalidate>
+    <div class="field">
+      <label for="topic">What kind of note?</label>
+      <select id="topic">
+        <option>Suggestion</option>
+        <option>Tool idea</option>
+        <option>Bug report</option>
+        <option>Comment</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="text">Your note</label>
+      <textarea id="text" rows="7" maxlength="2000" required placeholder="Type your comment or suggestion here"></textarea>
+      <div class="count" id="count" aria-live="polite">0 / 2000</div>
+    </div>
+    <div class="trap" aria-hidden="true">
+      <label for="website">Leave this empty</label>
+      <input id="website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+    <p class="err" id="err" role="alert" hidden></p>
+    <div class="row"><button class="btn primary" id="send" type="submit">Send anonymously</button></div>
+  </form>
+
+  <div class="card thanks" id="thanks" hidden>
+    <div class="paw" aria-hidden="true">🐾</div>
+    <h2 tabindex="-1" id="thanks-h">Thank you!</h2>
+    <p class="muted">Your note was delivered. Every one gets read.</p>
+    <p><button class="btn" id="again" type="button">Leave another note</button></p>
+  </div>
+
+  <section class="card privacy">
+    <h2>How anonymous is it?</h2>
+    <ul class="muted">
+      <li>Only the words you type, the kind of note and the hour it arrived are saved.</li>
+      <li>The site doesn't keep your IP address, browser, location or anything else about you, and there are no cookies.</li>
+      <li>Only the person who runs this site can read the notes. They're never shown on the site.</li>
+      <li>Please don't include personal details (yours or anyone else's). If you'd like a reply, you're welcome to say how to reach you, but you don't have to.</li>
+    </ul>
+  </section>
+  <footer>
+    <p>A fan-made site. Not affiliated with or endorsed by Dog Online. <a href="../about/">About this site</a> · <a href="../suggest/">Comments &amp; suggestions</a>.</p>
+    <p>Item, fishing and monster data comes live from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>
+  </footer>
+</div>
+<script src="../assets/wiki.js?v=20261129d"></script>
+<script src="../assets/eggs.js?v=20261203a"></script>
+<script src="../assets/search.js?v=20261204b"></script>
+<script>
+(() => {
+  "use strict";
+  // The suggestions box lives in the lookup service (worker/worker.js in this repository).
+  const API = "https://api.gooddog.cc";
+  const MAX = 2000;
+  const $ = (id) => document.getElementById(id);
+  const form = $("form"), text = $("text"), count = $("count"), err = $("err"), send = $("send");
+  let opened = Date.now();
+
+  function counter() {
+    const n = text.value.length;
+    count.textContent = n + " / " + MAX;
+    count.classList.toggle("over", n > MAX);
+  }
+  text.addEventListener("input", counter);
+  counter();
+
+  function fail(msg) { err.textContent = msg; err.hidden = false; }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    err.hidden = true;
+    const note = text.value.trim();
+    if (note.length < 3) { fail("Write a few words first."); text.focus(); return; }
+    if (note.length > MAX) { fail("Please keep it under " + MAX + " characters."); text.focus(); return; }
+    send.disabled = true;
+    send.textContent = "Sending…";
+    try {
+      const res = await fetch(API + "/suggest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: $("topic").value, text: note, website: $("website").value, ms: Date.now() - opened }),
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.ok) throw new Error(body.error || "Couldn't send that just now. Please try again in a minute.");
+      form.hidden = true;
+      $("thanks").hidden = false;
+      $("thanks-h").focus();
+      text.value = "";
+      counter();
+    } catch (x) {
+      fail(x instanceof TypeError ? "Couldn't reach the suggestions box. Check your connection and try again." : x.message);
+    } finally {
+      send.disabled = false;
+      send.textContent = "Send anonymously";
+    }
+  });
+
+  $("again").addEventListener("click", () => {
+    $("thanks").hidden = true;
+    form.hidden = false;
+    opened = Date.now();
+    text.focus();
+  });
+})();
+</script>
+</body>
+</html>

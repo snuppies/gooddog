@@ -23,15 +23,15 @@
  "shops": {
   "artstore": {
    "name": "Arts and Crafts Store",
-   "seen": "2026-12-03T10:00:00.000Z"
+   "seen": "2026-12-04T09:00:00.000Z"
   },
   "classy": {
    "name": "Very Classy Things",
-   "seen": "2026-12-03T12:00:00.000Z"
+   "seen": "2026-12-04T09:00:00.000Z"
   },
   "clinic": {
    "name": "Rodolfo's Clinic",
-   "seen": "2026-12-03T10:00:00.000Z"
+   "seen": "2026-12-04T09:00:00.000Z"
   },
   "construction-junction": {
    "name": "Construction Junction",
@@ -39,7 +39,7 @@
   },
   "cozy": {
    "name": "Cozy Cocoa Bookstore",
-   "seen": "2026-12-03T10:00:00.000Z"
+   "seen": "2026-12-04T09:00:00.000Z"
   },
   "farmers": {
    "name": "Dogtown Farmers Market",
@@ -47,27 +47,27 @@
   },
   "fashion": {
    "name": "The Fashion Hut",
-   "seen": "2026-12-04T08:00:00.000Z"
+   "seen": "2026-12-04T09:00:00.000Z"
   },
   "fishing": {
    "name": "Fishing Mart",
-   "seen": "2026-12-04T06:00:00.000Z"
+   "seen": "2026-12-04T09:00:00.000Z"
   },
   "hottopic": {
    "name": "Hot Dog Topic",
-   "seen": "2026-12-03T12:00:00.000Z"
+   "seen": "2026-12-04T09:00:00.000Z"
   },
   "igloo": {
    "name": "Sno Haus of Battle Items",
-   "seen": "2026-12-03T10:00:00.000Z"
+   "seen": "2026-12-04T09:00:00.000Z"
   },
   "mountain": {
    "name": "Icy Pricey Shawarma Stand",
-   "seen": "2026-12-03T10:00:00.000Z"
+   "seen": "2026-12-04T09:00:00.000Z"
   },
   "toys": {
    "name": "Toy Store",
-   "seen": "2026-12-03T10:00:00.000Z"
+   "seen": "2026-12-04T09:00:00.000Z"
   }
  },
  "items": [
@@ -382,6 +382,17 @@
    "name": "Beaver Fish",
    "image": "img/items/fish/woods/BeaverFish.png",
    "value": 450
+  },
+  {
+   "name": "Beeg Horns",
+   "image": "img/cosmetics/head/clothes_beeg_horns.png",
+   "value": 250000,
+   "shops": [
+    {
+     "shop": "hottopic",
+     "price": 250000
+    }
+   ]
   },
   {
    "name": "Beginner's Draw",
@@ -7367,6 +7378,17 @@
    ]
   },
   {
+   "name": "Yellow Worm Scarf",
+   "image": "img/cosmetics/neck/clothes_yellow_worm_scarf.png",
+   "value": 20000,
+   "shops": [
+    {
+     "shop": "hottopic",
+     "price": 20000
+    }
+   ]
+  },
+  {
    "name": "Zany Background",
    "image": "img/decorations/backgrounds/bg_zany.png",
    "value": 1000,
@@ -7449,5 +7471,211 @@
   "watermelon": [
    "Watermelon Seed"
   ]
+ },
+ "bone": {
+  "date": "2026-12-04",
+  "boards": {
+   "easy": [
+    {
+     "r": 2,
+     "c": 1,
+     "len": 2,
+     "h": true,
+     "bone": true
+    },
+    {
+     "r": 0,
+     "c": 2,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 0,
+     "c": 3,
+     "len": 2,
+     "h": true
+    },
+    {
+     "r": 1,
+     "c": 0,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 1,
+     "c": 4,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 2,
+     "c": 3,
+     "len": 3,
+     "h": false
+    },
+    {
+     "r": 3,
+     "c": 0,
+     "len": 3,
+     "h": false
+    },
+    {
+     "r": 3,
+     "c": 4,
+     "len": 2,
+     "h": false
+    }
+   ],
+   "hard": [
+    {
+     "r": 2,
+     "c": 0,
+     "len": 2,
+     "h": true,
+     "bone": true
+    },
+    {
+     "r": 0,
+     "c": 0,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 0,
+     "c": 4,
+     "len": 3,
+     "h": false
+    },
+    {
+     "r": 1,
+     "c": 2,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 1,
+     "c": 5,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 3,
+     "c": 0,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 3,
+     "c": 1,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 3,
+     "c": 2,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 3,
+     "c": 3,
+     "len": 2,
+     "h": true
+    },
+    {
+     "r": 3,
+     "c": 5,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 4,
+     "c": 3,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 5,
+     "c": 4,
+     "len": 2,
+     "h": true
+    }
+   ],
+   "insane": [
+    {
+     "r": 2,
+     "c": 2,
+     "len": 2,
+     "h": true,
+     "bone": true
+    },
+    {
+     "r": 0,
+     "c": 2,
+     "len": 3,
+     "h": true
+    },
+    {
+     "r": 1,
+     "c": 1,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 1,
+     "c": 2,
+     "len": 3,
+     "h": true
+    },
+    {
+     "r": 2,
+     "c": 4,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 2,
+     "c": 5,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 3,
+     "c": 0,
+     "len": 2,
+     "h": true
+    },
+    {
+     "r": 3,
+     "c": 2,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 3,
+     "c": 3,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 4,
+     "c": 0,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 4,
+     "c": 4,
+     "len": 2,
+     "h": false
+    },
+    {
+     "r": 5,
+     "c": 1,
+     "len": 2,
+     "h": true
+    }
+   ]
+  }
  }
 }

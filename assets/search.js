@@ -12,7 +12,14 @@
     ["Fish Finder", "fish/", "fish fishing bait rod spot"],
     ["Monster Guide", "monsters/", "monsters enemies lonely tower bosses"],
     ["Item Lookup", "item/", "items lookup drops"],
+    ["Outfit Lookup", "dog/", "outfits dogs clothes wearing cosmetics fashion spotlight"],
   ];
+  // A dog's ID number ("12345", "#12345" or a dog page address) goes to the Outfit Lookup.
+  function dogId(text) {
+    const m = /^(?:#\s*|(?:https?:\/\/)?(?:www\.)?dogonline\.net\/dog\/)?(\d{1,9})\/?$/i.exec(String(text || "").trim());
+    return m && Number(m[1]) > 0 ? String(Number(m[1])) : null;
+  }
+  const dogHref = (id) => ROOT + "dog/#" + id;
 
   const css = document.createElement("style");
   css.textContent = `
@@ -31,7 +38,7 @@
 
   const form = document.createElement("form");
   form.className = "gsearch"; form.setAttribute("role", "search");
-  form.innerHTML = '<span class="mag" aria-hidden="true">⌕</span><input type="search" autocomplete="off" placeholder="Search monsters, fish, items…" aria-label="Search the site"><ul class="gresults" hidden></ul>';
+  form.innerHTML = '<span class="mag" aria-hidden="true">⌕</span><input type="search" autocomplete="off" placeholder="Search items, fish, dog IDs…" aria-label="Search the site"><ul class="gresults" hidden></ul>';
   header.append(form);
   const input = form.querySelector("input"), out = form.querySelector(".gresults");
 
@@ -70,6 +77,8 @@
   });
   async function run(text) {
     const my = ++seq;
+    const id = dogId(text);
+    if (id) return drawDog(id);
     const n = W.norm(text);
     const low = text.toLowerCase();
     const tools = TOOLS.filter(([name, , words]) => W.norm(name).includes(n) || (low.length >= 3 && words.split(" ").some((w) => w.startsWith(low))));
@@ -89,6 +98,12 @@
     const a = document.createElement("a"); a.href = href; a.textContent = text;
     if (note) { const s = document.createElement("span"); s.textContent = note; a.append(s); }
     const li = document.createElement("li"); li.append(a); return li;
+  }
+  function drawDog(id) {
+    out.textContent = "";
+    const grp = document.createElement("li"); grp.className = "grp"; grp.textContent = "Dogs"; out.append(grp);
+    const li = link("Dog #" + id, dogHref(id), "Outfit Lookup"); li.firstChild.dataset.hit = "1"; out.append(li);
+    out.hidden = false;
   }
   function draw(tools, hits) {
     out.textContent = "";
@@ -112,6 +127,9 @@
   // Enter opens the first result; arrows move through them; "/" focuses the box from anywhere.
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    // A dog number works even before the results box has caught up with the typing.
+    const id = dogId(input.value);
+    if (id) { clearTimeout(timer); location.href = dogHref(id); return; }
     // Prefer the best wiki match over a tool link.
     const a = out.querySelector("a[data-hit]") || out.querySelector("a");
     if (a) a.click();

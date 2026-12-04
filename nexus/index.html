@@ -47,6 +47,20 @@
 .loopnote span { font: 700 22px var(--display); color: var(--mark); }
 .tips { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
 .tips li { max-width: 62ch; }
+/* Item icons (pictures from the wiki; a gold glyph shows until/unless they load) */
+.icon { display: inline-grid; place-items: center; flex: none; border-radius: 9px; background: var(--panel-2);
+  color: var(--mark); font: 700 16px var(--display); overflow: hidden; }
+.icon img { width: 86%; height: 86%; object-fit: contain; image-rendering: pixelated; }
+.shield .head { display: flex; align-items: center; gap: 10px; }
+.shield .icon { width: 40px; height: 40px; }
+.shield .icon.two { position: relative; }
+.shield .icon.two::after { content: "×2"; position: absolute; right: 1px; bottom: -1px; font: 700 11px var(--body); color: var(--fg); text-shadow: 0 1px 2px #000; }
+.steps li.has-ico { grid-template-columns: 36px 1fr auto; }
+.steps .icos { display: flex; gap: 6px; align-self: center; }
+.steps .icos .icon { width: 48px; height: 48px; background: var(--bg); border: 1px solid var(--line); }
+.steps .icos .glyph { font-size: 24px; }
+.tips .icon { width: 24px; height: 24px; border-radius: 6px; vertical-align: -7px; margin-right: 4px; font-size: 12px; }
+@media (max-width: 420px) { .steps .icos .icon { width: 40px; height: 40px; } }
 </style>
 </head>
 <body>
@@ -91,17 +105,17 @@
       <div class="shields" aria-label="Ways to stay safe, best first">
         <div class="shield best">
           <span class="rank">Best</span>
-          <h3><a href="../item/#Accursed%20Mirror">2× Accursed Mirror</a></h3>
+          <div class="head"><span class="icon two" data-item="Accursed Mirror" aria-hidden="true">✦</span><h3><a href="../item/#Accursed%20Mirror">2× Accursed Mirror</a></h3></div>
           <p>Works on its own, so you don't need the Idol and you get a spare slot.</p>
         </div>
         <div class="shield">
           <span class="rank">OK</span>
-          <h3><a href="../item/#Trickster%27s%20Lyre">Trickster's Lyre</a></h3>
+          <div class="head"><span class="icon" data-item="Trickster's Lyre" aria-hidden="true">✦</span><h3><a href="../item/#Trickster%27s%20Lyre">Trickster's Lyre</a></h3></div>
           <p>You have to use it each turn, so one slip can end the run.</p>
         </div>
         <div class="shield">
           <span class="rank">Riskiest</span>
-          <h3><a href="../item/#Ultimate%20Frisbee">Ultimate Frisbee</a></h3>
+          <div class="head"><span class="icon" data-item="Ultimate Frisbee" aria-hidden="true">✦</span><h3><a href="../item/#Ultimate%20Frisbee">Ultimate Frisbee</a></h3></div>
           <p>Needs a turn too, and it bounces damage back, which can kill the enemy by accident.</p>
         </div>
       </div>
@@ -112,23 +126,23 @@
 
       <p class="phase">Start</p>
       <ol class="steps">
-        <li><div><h3>Go to Floor 2</h3><p>The first enemies on Floor 2 have lots of HP, which gives you more room to split them.</p></div></li>
-        <li><div><h3>Protect yourself</h3><p>Using the Lyre or Frisbee? Use it now. With two Mirrors, you're already covered.</p></div></li>
-        <li><div><h3>Scythe, but don't kill</h3><p>Hit the enemy with the <b>Scythe</b> while it still has enough HP to survive. A normal hit does about <b>20</b> and a critical hit up to <b>40</b>, so stop when it's close to that.</p></div></li>
+        <li class="has-ico"><div><h3>Go to Floor 2</h3><p>The first enemies on Floor 2 have lots of HP, which gives you more room to split them.</p></div><span class="icos"><span class="icon glyph" role="img" aria-label="Tower floor">▲</span></span></li>
+        <li class="has-ico"><div><h3>Protect yourself</h3><p>Using the Lyre or Frisbee? Use it now. With two Mirrors, you're already covered.</p></div><span class="icos"><span class="icon" data-item="Accursed Mirror" aria-hidden="true">✦</span></span></li>
+        <li class="has-ico"><div><h3>Scythe, but don't kill</h3><p>Hit the enemy with the <b>Scythe</b> while it still has enough HP to survive. A normal hit does about <b>20</b> and a critical hit up to <b>40</b>, so stop when it's close to that.</p></div><span class="icos"><span class="icon" data-item="Emerald Plasma Scythe" aria-hidden="true">✦</span></span></li>
       </ol>
 
       <p class="phase">Repeat until you get the enemy you want</p>
       <ol class="steps loop" style="counter-reset: step 3">
-        <li><div><h3>Protect yourself again</h3><p>Only if you're using the Lyre or Frisbee.</p></div></li>
-        <li><div><h3>Reroll with the Donut</h3><p>Use the <b>Trickster Donut</b> to turn the enemy into a random one. If the Donut isn't ready yet, pass the turn safely with the Lyre, the Frisbee, or an item you can't use right now.</p></div></li>
-        <li><div><h3>Scythe the new enemy</h3><p>Same as before: keep splitting it until one more hit would kill it.</p></div></li>
+        <li class="has-ico"><div><h3>Protect yourself again</h3><p>Only if you're using the Lyre or Frisbee.</p></div><span class="icos"><span class="icon" data-item="Trickster's Lyre" aria-hidden="true">✦</span><span class="icon" data-item="Ultimate Frisbee" aria-hidden="true">✦</span></span></li>
+        <li class="has-ico"><div><h3>Reroll with the Donut</h3><p>Use the <b>Trickster Donut</b> to turn the enemy into a random one. If the Donut isn't ready yet, pass the turn safely with the Lyre, the Frisbee, or an item you can't use right now.</p></div><span class="icos"><span class="icon" data-item="Trickster Donut" aria-hidden="true">✦</span></span></li>
+        <li class="has-ico"><div><h3>Scythe the new enemy</h3><p>Same as before: keep splitting it until one more hit would kill it.</p></div><span class="icos"><span class="icon" data-item="Emerald Plasma Scythe" aria-hidden="true">✦</span></span></li>
       </ol>
       <p class="loopnote"><span aria-hidden="true">↻</span> Not the enemy you want, or your line still feels short? Go back to step 4.</p>
 
       <p class="phase">Lock it in and farm</p>
       <ol class="steps" style="counter-reset: step 6">
-        <li><div><h3>Banish it</h3><p>Once the Donut gives you the enemy you want, banish it with the <b>Flowering Sakura Stick</b>. Every enemy waiting in line turns into that enemy, at full health.</p></div></li>
-        <li><div><h3>Farm away</h3><p>Keep using the <b>Scythe</b> on it until your line of enemies runs out.</p></div></li>
+        <li class="has-ico"><div><h3>Banish it</h3><p>Once the Donut gives you the enemy you want, banish it with the <b>Flowering Sakura Stick</b>. Every enemy waiting in line turns into that enemy, at full health.</p></div><span class="icos"><span class="icon" data-item="Flowering Sakura Stick" aria-hidden="true">✦</span><span class="icon" data-item="Dogmatic Seal" aria-hidden="true">✦</span></span></li>
+        <li class="has-ico"><div><h3>Farm away</h3><p>Keep using the <b>Scythe</b> on it until your line of enemies runs out.</p></div><span class="icos"><span class="icon" data-item="Emerald Plasma Scythe" aria-hidden="true">✦</span></span></li>
       </ol>
     </section>
 
@@ -137,8 +151,8 @@
       <ul class="tips">
         <li>This works on normal enemies only, not bosses.</li>
         <li>Enemies the Donut makes don't count for the Dogmatic Seal. Only the one you banish does.</li>
-        <li><a href="../item/#Shadow%20Buddy">Shadow Buddy</a> halves your max HP, but makes the Scythe hit twice, so it pairs well with this.</li>
-        <li>Using two Mirrors frees up a slot. Something handy like an <a href="../item/#Icy%20Water%20Bowl">Icy Water Bowl</a> fits nicely there.</li>
+        <li><span class="icon" data-item="Shadow Buddy" aria-hidden="true">✦</span><a href="../item/#Shadow%20Buddy">Shadow Buddy</a> halves your max HP, but makes the Scythe hit twice, so it pairs well with this.</li>
+        <li>Using two Mirrors frees up a slot. Something handy like an <span class="icon" data-item="Icy Water Bowl" aria-hidden="true">✦</span><a href="../item/#Icy%20Water%20Bowl">Icy Water Bowl</a> fits nicely there.</li>
         <li>Want to know an enemy's HP or drops before you farm it? Check the <a href="../monsters/">Monster Guide</a>.</li>
       </ul>
     </section>
@@ -153,26 +167,36 @@
 </div>
 <script src="../assets/wiki.js?v=20261129d"></script>
 <script>
-// Item pictures from the wiki (one request). If the wiki is unreachable, the numbers stay.
+// Item pictures from the wiki, found the same way as the Item Lookup page: the picture named in the
+// item's wiki page (one request for all of them), else "Item <name>.png", else the .gif version.
+// If none load, the number or gold glyph stays.
 (async function () {
   const W = window.DogWiki;
   const slots = [...document.querySelectorAll("[data-item]")];
   if (!W || !slots.length) return;
+  const titles = [...new Set(slots.map((s) => s.dataset.item))];
+  const files = {};
   try {
-    const titles = [...new Set(slots.map((s) => s.dataset.item))];
-    const data = await W.api({ action: "query", prop: "pageimages", piprop: "thumbnail", pithumbsize: "80", redirects: "1", titles: titles.join("|") });
-    const pages = (data.query && data.query.pages) || [];
-    const byTitle = {};
-    pages.forEach((p) => { if (p.thumbnail && p.thumbnail.source) byTitle[p.title] = p.thumbnail.source; });
-    ((data.query && data.query.redirects) || []).forEach((r) => { if (byTitle[r.to]) byTitle[r.from] = byTitle[r.to]; });
-    slots.forEach((s) => {
-      const src = byTitle[s.dataset.item];
-      if (!src) return;
-      const img = new Image(); img.alt = ""; img.width = 40; img.height = 40; img.loading = "lazy";
-      img.onload = () => { s.textContent = ""; s.append(img); };
-      img.src = src;
+    const data = await W.api({ action: "query", prop: "revisions", rvprop: "content", rvslots: "main", redirects: "1", titles: titles.join("|") });
+    const q = data.query || {};
+    const from = {};
+    (q.redirects || []).forEach((r) => { from[r.to] = r.from; });
+    (q.pages || []).forEach((p) => {
+      const text = p.revisions && p.revisions[0] && p.revisions[0].slots.main.content;
+      const f = text ? (W.templateFields(text, "Item Info") || {}) : {};
+      const file = W.cleanWiki(f.image || "", p.title).replace(/^File:/i, "");
+      if (file) files[from[p.title] || p.title] = file;
     });
-  } catch (e) { /* keep the numbers */ }
+  } catch (e) { /* fall back to the usual file names */ }
+  slots.forEach((s) => {
+    const name = s.dataset.item;
+    const tries = [files[name], "Item " + name + ".png", "Item " + name + ".gif"].filter((f, k, a) => f && a.indexOf(f) === k);
+    const img = new Image(); img.alt = ""; img.decoding = "async";
+    let n = 0;
+    img.onload = () => { s.textContent = ""; s.append(img); };
+    img.onerror = () => { if (++n < tries.length) img.src = W.fileUrl(tries[n]); };
+    img.src = W.fileUrl(tries[0]);
+  });
 })();
 </script>
 <script src="../assets/eggs.js?v=20261203a"></script>

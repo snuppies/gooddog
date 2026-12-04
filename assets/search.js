@@ -13,6 +13,7 @@
     ["Monster Guide", "monsters/", "monsters enemies lonely tower bosses"],
     ["Item Lookup", "item/", "items lookup drops"],
     ["Outfit Lookup", "dog/", "outfits dogs clothes wearing cosmetics fashion spotlight"],
+    ["Torment Nexus Guide", "nexus/", "torment nexus guide strategy farm enemies lonely tower scythe donut sakura stick dogmatic seal"],
   ];
   // A dog's ID number ("12345", "#12345" or a dog page address) goes to the Outfit Lookup.
   function dogId(text) {

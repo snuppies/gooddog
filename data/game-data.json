@@ -1,10 +1,10 @@
 {
  "format": 1,
- "updated": "2026-12-04T08:00:00.000Z",
+ "updated": "2026-12-04T09:00:00.000Z",
  "market": {
-  "id": "chugging",
-  "label": "Chugging along",
-  "seen": "2026-12-04T08:00:00.000Z"
+  "id": "hot",
+  "label": "Looking hot",
+  "seen": "2026-12-04T09:00:00.000Z"
  },
  "marketLog": [
   {
@@ -14,6 +14,10 @@
   {
    "id": "chugging",
    "seen": "2026-12-04T08:00:00.000Z"
+  },
+  {
+   "id": "hot",
+   "seen": "2026-12-04T09:00:00.000Z"
   }
  ],
  "shops": {
@@ -31,7 +35,7 @@
   },
   "construction-junction": {
    "name": "Construction Junction",
-   "seen": "2026-12-03T10:00:00.000Z"
+   "seen": "2026-12-04T09:00:00.000Z"
   },
   "cozy": {
    "name": "Cozy Cocoa Bookstore",
@@ -2100,6 +2104,17 @@
    "value": 222
   },
   {
+   "name": "Downright Goofy Song",
+   "image": "img/items/decorations/item_cd.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "construction-junction",
+     "price": 1000
+    }
+   ]
+  },
+  {
    "name": "Dr. Cactus's Desert Survival Guide",
    "image": "img/items/books/item_desertsurvival.png",
    "value": 5000,
@@ -2541,6 +2556,17 @@
    "value": 8000
   },
   {
+   "name": "Giraffe Background",
+   "image": "img/decorations/backgrounds/bg_giraffe.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "construction-junction",
+     "price": 1000
+    }
+   ]
+  },
+  {
    "name": "Glass Beads Necklace",
    "image": "img/cosmetics/neck/clothes_glass_beads_necklace.png",
    "value": 500,
@@ -2829,6 +2855,17 @@
     {
      "shop": "fashion",
      "price": 800
+    }
+   ]
+  },
+  {
+   "name": "Green Pawprints Background",
+   "image": "img/decorations/backgrounds/bg_green_pawprints.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "construction-junction",
+     "price": 1000
     }
    ]
   },
@@ -3620,17 +3657,6 @@
    "value": 100
   },
   {
-   "name": "Meat Song",
-   "image": "img/items/decorations/item_cd.png",
-   "value": 1000,
-   "shops": [
-    {
-     "shop": "construction-junction",
-     "price": 1000
-    }
-   ]
-  },
-  {
    "name": "Meltybug",
    "image": "img/items/petpets/item_petpet_meltybug.png",
    "value": 5000
@@ -3851,6 +3877,17 @@
    ]
   },
   {
+   "name": "Neon Pawprints Background",
+   "image": "img/decorations/backgrounds/bg_neon_pawprints.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "construction-junction",
+     "price": 1000
+    }
+   ]
+  },
+  {
    "name": "Neon Rainbow Silicone Spikes",
    "image": "img/cosmetics/ears/clothes_siliconespikes_neonrainbow_floppyear.png",
    "value": 3000,
@@ -3995,6 +4032,17 @@
    "name": "Old Boot",
    "image": "img/items/enemy_drops/item_oldboot.png",
    "value": 500
+  },
+  {
+   "name": "Olde Tome",
+   "image": "img/items/decorations/item_font_olde_tome.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "construction-junction",
+     "price": 1000
+    }
+   ]
   },
   {
    "name": "One Dogbloon",
@@ -4488,6 +4536,17 @@
     {
      "shop": "classy",
      "price": 3000
+    }
+   ]
+  },
+  {
+   "name": "Pirkkala",
+   "image": "img/items/decorations/item_font_pirkkala.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "construction-junction",
+     "price": 1000
     }
    ]
   },
@@ -5316,6 +5375,17 @@
     {
      "shop": "hottopic",
      "price": 5000
+    }
+   ]
+  },
+  {
+   "name": "Red Pawprints Background",
+   "image": "img/decorations/backgrounds/bg_red_pawprints.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "construction-junction",
+     "price": 1000
     }
    ]
   },

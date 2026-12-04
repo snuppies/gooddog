@@ -25,9 +25,7 @@
       <a href="./bone/">Golden Bone</a>
       <a href="./sell/">Sell prices</a>
       <a href="./shops/">Shops</a>
-      <a href="./fish/">Fish finder</a>
-      <a href="./monsters/">Monsters</a>
-      <a href="./item/">Items</a>
+      <a href="./lookup/">Fish, monsters &amp; items</a>
       <a href="./dog/">Outfits</a>
       <a href="./nexus/">Torment Nexus</a>
       <a href="./about/">About</a>
@@ -42,9 +40,7 @@
     <a class="card tool" href="bone/"><span class="ico">⟶</span><h2>Golden Bone Solver</h2><p>Copy your Easy, Hard or Insane board (or build your own) and free the golden bone in the fewest moves</p></a>
     <a class="card tool" href="sell/"><span class="ico">$</span><h2>Sell Price Calculator</h2><p>Find what an item fetches for in every market mood</p></a>
     <a class="card tool" href="shops/"><span class="ico">⌂</span><h2>Shop Prices</h2><p>What every shop sells, for how much, and what it resells for today</p></a>
-    <a class="card tool" href="fish/"><span class="ico">≈</span><h2>Fish Finder</h2><p>Look up information about fish.</p></a>
-    <a class="card tool" href="monsters/"><span class="ico">☠</span><h2>Monster Guide</h2><p>HP, moves and drops for every Lonely Tower enemy</p></a>
-    <a class="card tool" href="item/"><span class="ico">✦</span><h2>Item Lookup</h2><p>What an item is, what it sells for, and where to get it</p></a>
+    <a class="card tool" href="lookup/"><span class="ico">✦</span><h2>Fish, Monsters &amp; Items</h2><p>Where every fish bites, every Lonely Tower monster's HP, moves and drops, and what any item sells for and where to get it</p></a>
     <a class="card tool" href="dog/"><span class="ico">♥</span><h2>Outfit Lookup</h2><p>Type a dog's ID number to see everything it's wearing</p></a>
     <a class="card tool" href="nexus/"><span class="ico">↻</span><h2>Torment Nexus Guide</h2><p>Step by step: farm the same Lonely Tower enemy over and over in one fight</p></a>
   </section>
@@ -71,7 +67,7 @@
   </footer>
 </div>
 <script src="assets/eggs.js?v=20261203a"></script>
-<script src="assets/wiki.js?v=20261129d"></script>
+<script src="assets/wiki.js?v=20261204a"></script>
 <script>
 (() => {
   "use strict";
@@ -111,7 +107,7 @@
           if (k) kind.set(p.title, k);
         }
       }
-      const href = { monster: (t) => "monsters/#q=" + encodeURIComponent(t), fish: (t) => "fish/#q=" + encodeURIComponent(t), item: (t) => "item/#" + encodeURIComponent(t) };
+      const href = { monster: (t) => "lookup/#monster=" + encodeURIComponent(t), fish: (t) => "lookup/#fish=" + encodeURIComponent(t), item: (t) => "lookup/#item=" + encodeURIComponent(t) };
       const label = { monster: "monster", fish: "fish", item: "item" };
       body.textContent = "";
       let any = false;
@@ -138,6 +134,6 @@
   }
 })();
 </script>
-<script src="assets/search.js?v=20261204b"></script>
+<script src="assets/search.js?v=20261204c"></script>
 </body>
 </html>

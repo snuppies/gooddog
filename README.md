@@ -10,8 +10,7 @@ dogonline.wiki API in the visitor's browser and cached for a day.
 | `/temple/` | Temple of Dog tile solver (fewest clicks), with share links |
 | `/bone/` | Golden Bone sliding-block solver: "Click for today's puzzle!" loads the day's boards from `data/game-data.json` (`bone`, shared by the helper extension), one saved board each for Easy, Hard and Insane (or your own), fewest moves with an animated step-through, share links |
 | `/sell/` | Auction House sell prices: value × 0.7 × market, rounded up |
-| `/monsters/` | Monster Guide: every Lonely Tower enemy (Category:Enemies, {{Enemy Info}}) with moves, drops, tips |
-| `/fish/` | Fish finder: spot, bait, rod, time and weather for every catch on the wiki |
+| `/lookup/` | Fish, Monsters & Items: item lookup (`#item=Name`) on top, with drop-down lists below for the Fish finder (`#fish=…&spot=…`), Monster Guide (Category:Enemies, {{Enemy Info}}, `#monster=…`) and every item (`#items`). Old `/fish/`, `/monsters/` and `/item/` links redirect here |
 | `/shops/` | Shop prices: every shop's stock and prices, with today's Auction resale price |
 | `/dog/` | Outfit lookup: type a dog's ID number to see everything it's wearing (needs the lookup service below) |
 

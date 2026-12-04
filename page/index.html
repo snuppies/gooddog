@@ -36,9 +36,7 @@
       <a href="../bone/">Golden Bone</a>
       <a href="../sell/">Sell prices</a>
       <a href="../shops/">Shops</a>
-      <a href="../fish/">Fish finder</a>
-      <a href="../monsters/">Monsters</a>
-      <a href="../item/">Items</a>
+      <a href="../lookup/">Fish, monsters &amp; items</a>
       <a href="../dog/">Outfits</a>
       <a href="../nexus/">Torment Nexus</a>
       <a href="../about/">About</a>
@@ -50,7 +48,7 @@
     <p>Item, fishing and monster data comes live from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>
   </footer>
 </div>
-<script src="../assets/wiki.js?v=20261129d"></script>
+<script src="../assets/wiki.js?v=20261204a"></script>
 <script>
 (() => {
   "use strict";
@@ -159,9 +157,9 @@
     const cats = (p.categories || []).map((c) => (c.category || c["*"] || "").replace(/_/g, " "));
     const tpls = (p.templates || []).map((t) => t.title || t["*"] || "");
     // Monsters, fish and items have better pages on this site.
-    if (cats.includes("Enemies")) { location.replace("../monsters/#q=" + encodeURIComponent(real)); return; }
-    if (cats.includes("Fish")) { location.replace("../fish/#q=" + encodeURIComponent(real)); return; }
-    if (tpls.includes("Template:Item Info")) { location.replace("../item/#" + encodeURIComponent(real)); return; }
+    if (cats.includes("Enemies")) { location.replace("../lookup/#monster=" + encodeURIComponent(real)); return; }
+    if (cats.includes("Fish")) { location.replace("../lookup/#fish=" + encodeURIComponent(real)); return; }
+    if (tpls.includes("Template:Item Info")) { location.replace("../lookup/#item=" + encodeURIComponent(real)); return; }
     document.title = real + " · Good Dog";
     const html = typeof p.text === "string" ? p.text : (p.text && p.text["*"]) || "";
     const doc = new DOMParser().parseFromString(html, "text/html");
@@ -183,6 +181,6 @@
 })();
 </script>
 <script src="../assets/eggs.js?v=20261203a"></script>
-<script src="../assets/search.js?v=20261204b"></script>
+<script src="../assets/search.js?v=20261204c"></script>
 </body>
 </html>

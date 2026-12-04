@@ -1,19 +1,19 @@
 {
  "format": 1,
- "updated": "2026-12-03T11:00:00.000Z",
+ "updated": "2026-12-04T08:00:00.000Z",
  "market": {
-  "id": "hothot",
-  "label": "Hot hot hot",
-  "seen": "2026-12-03T10:00:00.000Z"
+  "id": "chugging",
+  "label": "Chugging along",
+  "seen": "2026-12-04T08:00:00.000Z"
  },
  "marketLog": [
   {
-   "id": "chugging",
-   "seen": "2026-12-01T22:00:00.000Z"
-  },
-  {
    "id": "hothot",
    "seen": "2026-12-03T10:00:00.000Z"
+  },
+  {
+   "id": "chugging",
+   "seen": "2026-12-04T08:00:00.000Z"
   }
  ],
  "shops": {
@@ -23,7 +23,7 @@
   },
   "classy": {
    "name": "Very Classy Things",
-   "seen": "2026-12-03T10:00:00.000Z"
+   "seen": "2026-12-03T12:00:00.000Z"
   },
   "clinic": {
    "name": "Rodolfo's Clinic",
@@ -39,19 +39,19 @@
   },
   "farmers": {
    "name": "Dogtown Farmers Market",
-   "seen": "2026-12-03T10:00:00.000Z"
+   "seen": "2026-12-04T08:00:00.000Z"
   },
   "fashion": {
    "name": "The Fashion Hut",
-   "seen": "2026-12-03T10:00:00.000Z"
+   "seen": "2026-12-04T08:00:00.000Z"
   },
   "fishing": {
    "name": "Fishing Mart",
-   "seen": "2026-12-03T10:00:00.000Z"
+   "seen": "2026-12-04T06:00:00.000Z"
   },
   "hottopic": {
    "name": "Hot Dog Topic",
-   "seen": "2026-12-03T10:00:00.000Z"
+   "seen": "2026-12-03T12:00:00.000Z"
   },
   "igloo": {
    "name": "Sno Haus of Battle Items",
@@ -140,6 +140,17 @@
    "name": "Alchemist's Wooden Spoon",
    "image": "img/items/enemy_drops/AlchSpoon.png",
    "value": 999
+  },
+  {
+   "name": "Alien Boppers",
+   "image": "img/cosmetics/head/clothes_alien_boppers.png",
+   "value": 1500,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 1500
+    }
+   ]
   },
   {
    "name": "Alligator",
@@ -521,6 +532,17 @@
    ]
   },
   {
+   "name": "Black Long Scarf",
+   "image": "img/cosmetics/neck/clothes_black_long_scarf.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 1000
+    }
+   ]
+  },
+  {
    "name": "Black Long Skirt",
    "image": "img/cosmetics/pants/clothes_black_long_skirt.png",
    "value": 800,
@@ -605,6 +627,17 @@
     {
      "shop": "classy",
      "price": 550
+    }
+   ]
+  },
+  {
+   "name": "Black Skirt",
+   "image": "img/cosmetics/pants/clothes_black_skirt.png",
+   "value": 800,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 800
     }
    ]
   },
@@ -713,6 +746,17 @@
     {
      "shop": "classy",
      "price": 2000
+    }
+   ]
+  },
+  {
+   "name": "Blue Flannel Shirt",
+   "image": "img/cosmetics/shirt/clothes_flannel_blue.png",
+   "value": 750,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 750
     }
    ]
   },
@@ -859,6 +903,11 @@
    ]
   },
   {
+   "name": "Blue Secretegg",
+   "image": "img/items/other/item_secretegg_blue.png",
+   "value": 12
+  },
+  {
    "name": "Blue Sharp Shades",
    "image": "img/cosmetics/eyes/clothes_blue_sharp_shades.png",
    "value": 7500,
@@ -916,7 +965,13 @@
   {
    "name": "Blue Ugly Sweater",
    "image": "img/cosmetics/shirt/clothes_uglysweater_blue.png",
-   "value": 700
+   "value": 700,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 700
+    }
+   ]
   },
   {
    "name": "Blue-orange Silicone Spikes",
@@ -1133,6 +1188,17 @@
     {
      "shop": "fashion",
      "price": 1300
+    }
+   ]
+  },
+  {
+   "name": "Brown Poncho",
+   "image": "img/cosmetics/shirt/clothes_brown_poncho.png",
+   "value": 700,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 700
     }
    ]
   },
@@ -1539,6 +1605,17 @@
    "shops": [
     {
      "shop": "construction-junction",
+     "price": 1000
+    }
+   ]
+  },
+  {
+   "name": "Clouds Button-Down Shirt",
+   "image": "img/cosmetics/shirt/clothes_shirtclouds.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "fashion",
      "price": 1000
     }
    ]
@@ -1951,7 +2028,7 @@
   {
    "name": "Dog Potion",
    "image": "img/items/weapons/item_dogpotion.png",
-   "value": 2000,
+   "value": 250,
    "shops": [
     {
      "shop": "igloo",
@@ -2048,6 +2125,11 @@
      "price": 7000
     }
    ]
+  },
+  {
+   "name": "Dropped Ice Cream",
+   "image": "img/cosmetics/head/clothes_dropped_icecream.png",
+   "value": 100
   },
   {
    "name": "Dyslexic Lief",
@@ -2470,6 +2552,17 @@
    ]
   },
   {
+   "name": "Glasses",
+   "image": "img/cosmetics/eyes/item_glasses.png",
+   "value": 500,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 500
+    }
+   ]
+  },
+  {
    "name": "Gleep Feelers",
    "image": "img/cosmetics/head/clothes_gleep_feelers.png",
    "value": 75000,
@@ -2562,6 +2655,11 @@
    "value": 10
   },
   {
+   "name": "Golden Apple",
+   "image": "img/items/weapons/item_golden_apple.png",
+   "value": 5000
+  },
+  {
    "name": "Goo Paws Background",
    "image": "img/decorations/backgrounds/bg_goo_paws.png",
    "value": 1000,
@@ -2649,6 +2747,17 @@
     {
      "shop": "classy",
      "price": 1400
+    }
+   ]
+  },
+  {
+   "name": "Green Flower Crown",
+   "image": "img/cosmetics/head/clothes_flowercrown_green.png",
+   "value": 800,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 800
     }
    ]
   },
@@ -2823,6 +2932,17 @@
    "shops": [
     {
      "shop": "classy",
+     "price": 1500
+    }
+   ]
+  },
+  {
+   "name": "Green Summer Dress",
+   "image": "img/cosmetics/dress/clothes_green_summer_dress.png",
+   "value": 1500,
+   "shops": [
+    {
+     "shop": "fashion",
      "price": 1500
     }
    ]
@@ -3347,6 +3467,17 @@
     {
      "shop": "fashion",
      "price": 800
+    }
+   ]
+  },
+  {
+   "name": "Light Blue Track Pants",
+   "image": "img/cosmetics/pants/clothes_light_blue_track_pants.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 1000
     }
    ]
   },
@@ -4241,6 +4372,17 @@
    ]
   },
   {
+   "name": "Pink Glasses",
+   "image": "img/cosmetics/eyes/clothes_glasses_pink.png",
+   "value": 750,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 750
+    }
+   ]
+  },
+  {
    "name": "Pink Little Scarf",
    "image": "img/cosmetics/neck/clothes_scarfpink.png",
    "value": 700,
@@ -4324,6 +4466,17 @@
     {
      "shop": "classy",
      "price": 500
+    }
+   ]
+  },
+  {
+   "name": "Pink Track Pants",
+   "image": "img/cosmetics/pants/clothes_pink_track_pants.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 1000
     }
    ]
   },
@@ -4454,6 +4607,11 @@
      "price": 80
     }
    ]
+  },
+  {
+   "name": "Potbelly Piggun",
+   "image": "img/items/weapons/item_potbelly_pig_gun.png",
+   "value": 4400
   },
   {
    "name": "Potbull Potal",
@@ -4704,6 +4862,11 @@
    ]
   },
   {
+   "name": "Purple Pill",
+   "image": "img/items/transform/item_purple_pilll.png",
+   "value": 700
+  },
+  {
    "name": "Purple Scene Hair",
    "image": "img/cosmetics/head/clothes_scene_purple.png",
    "value": 9500,
@@ -4801,6 +4964,11 @@
      "price": 2000
     }
    ]
+  },
+  {
+   "name": "Purple Winter Coat",
+   "image": "img/cosmetics/shirt/clothes_purplewintercoat.png",
+   "value": 750
   },
   {
    "name": "Quad Cane [Left]",
@@ -5194,6 +5362,11 @@
      "price": 9500
     }
    ]
+  },
+  {
+   "name": "Red Secretchicken",
+   "image": "img/items/petpets/item_chicken_red.png",
+   "value": 500
   },
   {
    "name": "Red Secretegg",
@@ -5653,6 +5826,11 @@
    "value": 25
   },
   {
+   "name": "Snail",
+   "image": "img/items/bugs/item_snail.png",
+   "value": 100
+  },
+  {
    "name": "Sneaky Scroll",
    "image": "img/items/books/item_sneaky_scroll.png",
    "value": 7500,
@@ -6063,7 +6241,7 @@
    ]
   },
   {
-   "name": "Super Cow Tool",
+   "name": "Super Mega Cow Tool",
    "image": "img/items/weapons/item_cow_tool.png",
    "value": 250
   },
@@ -6165,6 +6343,17 @@
     {
      "shop": "classy",
      "price": 2500
+    }
+   ]
+  },
+  {
+   "name": "Tan Cordovan",
+   "image": "img/cosmetics/head/clothes_tan_cordovan.png",
+   "value": 700,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 700
     }
    ]
   },
@@ -6359,6 +6548,11 @@
    "name": "Turquoise",
    "image": "img/items/gems/item_turquoise.png",
    "value": 8000
+  },
+  {
+   "name": "Ultimate Frisbee",
+   "image": "img/items/weapons/Weapon_Upgrade_Ranged3.png",
+   "value": 250
   },
   {
    "name": "Ultra Fortified Portable Doghouse",
@@ -6629,6 +6823,17 @@
    ]
   },
   {
+   "name": "White Dimples",
+   "image": "img/cosmetics/face/clothes_white_dimples.png",
+   "value": 1200,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 1200
+    }
+   ]
+  },
+  {
    "name": "White Fedora",
    "image": "img/cosmetics/head/clothes_white_fedora.png",
    "value": 1700,
@@ -6729,6 +6934,17 @@
     {
      "shop": "fashion",
      "price": 800
+    }
+   ]
+  },
+  {
+   "name": "White Sneakers",
+   "image": "img/cosmetics/shoes/clothes_white_sneakers.png",
+   "value": 550,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 550
     }
    ]
   },
@@ -6995,6 +7211,17 @@
     {
      "shop": "hottopic",
      "price": 9500
+    }
+   ]
+  },
+  {
+   "name": "Yellow Sheriff Shirt",
+   "image": "img/cosmetics/shirt/clothes_sheriff_shirt_yellow.png",
+   "value": 500,
+   "shops": [
+    {
+     "shop": "fashion",
+     "price": 500
     }
    ]
   },

@@ -28,7 +28,7 @@
   padding: 11px 20px; border-radius: 12px; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18), 0 0 18px rgba(255,201,74,.25); }
 .btn.gold:hover { border-color: #fff; }
 .btn.gold:disabled { opacity: .7; cursor: progress; }
-.today p { margin: 0; color: var(--muted); font-size: 13.5px; max-width: 46ch; }
+.today-note { margin: -8px auto 0; color: var(--muted); font-size: 13.5px; max-width: 46ch; text-align: center; }
 /* Toy box */
 .toybox { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .toybox h2 { font-size: 16px; margin: 0; }
@@ -114,10 +114,10 @@ details.list summary { cursor: pointer; color: var(--muted); font-size: 13.5px; 
 
   <section class="today" aria-label="Today's puzzle">
     <button type="button" class="btn gold" id="today">Click for today's puzzle!</button>
-    <p id="todayNote" aria-live="polite"></p>
   </section>
 
   <nav class="picker" id="picker" aria-label="Your boards"></nav>
+  <p class="today-note" id="todayNote" aria-live="polite" hidden></p>
 
   <section class="toybox" id="toybox" aria-label="Toy box">
     <h2>Toy box</h2>
@@ -561,7 +561,7 @@ details.list summary { cursor: pointer; color: var(--muted); font-size: 13.5px; 
   const nice = (ids) => ids.map((id) => SLOTS.find((s) => s.id === id).name).join(ids.length > 2 ? ", " : " and ").replace(/, (?=[^,]*$)/, " and ");
   $("today").addEventListener("click", async (ev) => {
     const btn = ev.currentTarget, note = $("todayNote");
-    btn.disabled = true; note.textContent = "Fetching today's boards…";
+    btn.disabled = true; note.hidden = false; note.textContent = "Fetching today's boards…";
     let data = null;
     try { const r = await fetch("../data/game-data.json", { cache: "no-store" }); if (r.ok) data = await r.json(); } catch (e) {}
     btn.disabled = false;
@@ -579,7 +579,7 @@ details.list summary { cursor: pointer; color: var(--muted); font-size: 13.5px; 
     history.replaceState(null, "", location.pathname + location.search);
     save();
     const missing = SLOTS.map((s) => s.id).filter((id) => !got.includes(id));
-    note.textContent = "Loaded today's " + nice(got) + (got.length > 1 ? " boards." : " board.") + (missing.length ? " " + nice(missing) + (missing.length > 1 ? " aren't" : " isn't") + " in yet." : "") + " Pick a difficulty above to switch.";
+    note.textContent = "Loaded today's " + nice(got) + (got.length > 1 ? " boards." : " board.") + (missing.length ? " " + nice(missing) + (missing.length > 1 ? " aren't" : " isn't") + " in yet." : "") + " Tap Easy, Hard or Insane to switch.";
     solution = solve(); pos = 0; mode = "solve"; armed = null; markArmed(); render();
   });
 

@@ -43,7 +43,7 @@
   },
   "farmers": {
    "name": "Dogtown Farmers Market",
-   "seen": "2026-12-04T08:00:00.000Z"
+   "seen": "2026-12-04T09:00:00.000Z"
   },
   "fashion": {
    "name": "The Fashion Hut",
@@ -355,6 +355,17 @@
    "name": "Batfish",
    "image": "img/items/fish/desert/item_batfish.png",
    "value": 880
+  },
+  {
+   "name": "Battloid Song",
+   "image": "img/items/decorations/item_cd.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "construction-junction",
+     "price": 1000
+    }
+   ]
   },
   {
    "name": "Beans",
@@ -2102,17 +2113,6 @@
    "name": "Donut",
    "image": "img/items/food/item_donut.png",
    "value": 222
-  },
-  {
-   "name": "Downright Goofy Song",
-   "image": "img/items/decorations/item_cd.png",
-   "value": 1000,
-   "shops": [
-    {
-     "shop": "construction-junction",
-     "price": 1000
-    }
-   ]
   },
   {
    "name": "Dr. Cactus's Desert Survival Guide",

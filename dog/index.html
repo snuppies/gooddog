@@ -64,6 +64,7 @@
         <input id="id" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 12345" required>
       </div>
       <button class="btn primary" type="submit">Look up</button>
+      <button class="btn" type="button" id="random">🎲 Random dog</button>
     </div>
   </form>
 
@@ -75,7 +76,7 @@
     <div id="spotlight-dogs" class="spot-list"></div>
   </details>
   <footer>
-    <p>A fan-made site. Not affiliated with or endorsed by Dog Online. <a href="../about/">About this site</a>.</p>
+    <p>A fan-made site. Not affiliated with or endorsed by Dog Online. <a href="../about/">About this site</a> · <a href="../suggest/">Comments &amp; suggestions</a>.</p>
     <p>Outfits and item pictures are read from the dog's public page on dogonline.net when you search (kept for 15 minutes), and the Fashion Spotlight from the game's home page (kept for an hour). Item names come from the game when the site has seen them, otherwise from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>
   </footer>
 </div>
@@ -209,10 +210,48 @@
     if (my !== token) return;
     if (res.status === 404) return message("There's no dog with the number " + id + ".", "err");
     if (!res.ok || !dog || !Array.isArray(dog.worn)) return message((dog && dog.error) || "Something went wrong. Try again in a minute.", "err");
+    render(dog, id, my);
+  }
+
+  function render(dog, id, my) {
     document.title = (dog.name || "Dog " + id) + "'s outfit · Good Dog";
     view.textContent = "";
     view.append(dogCard(dog, my));
   }
+
+  // A random dog: pick a number up to the newest dog we know of. Some numbers have
+  // no dog (deleted or never made), so try a few times. One normal lookup per try,
+  // and only when someone presses the button.
+  let newest = 100000;
+  const randomBtn = $("random");
+  async function randomDog() {
+    const my = ++token;
+    randomBtn.disabled = true;
+    message("Picking a random dog…");
+    try {
+      for (let tries = 0; tries < 4; tries++) {
+        const id = String(1 + Math.floor(Math.random() * newest));
+        let res, dog;
+        try {
+          res = await fetch(LOOKUP + "/dog/" + id, { credentials: "omit" });
+          dog = await res.json();
+        } catch (e) {
+          if (my === token) message("Couldn't reach the lookup service. Try again in a minute.", "err");
+          return;
+        }
+        if (my !== token) return;
+        if (res.status === 404) continue;
+        if (!res.ok || !dog || !Array.isArray(dog.worn)) return message((dog && dog.error) || "Something went wrong. Try again in a minute.", "err");
+        input.value = id;
+        history.pushState(null, "", "#" + id);
+        return render(dog, id, my);
+      }
+      if (my === token) message("Those numbers had no dogs. Press Random dog to try again.", "err");
+    } finally {
+      randomBtn.disabled = false;
+    }
+  }
+  randomBtn.addEventListener("click", randomDog);
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -233,6 +272,7 @@
     } catch (e) { return; }
     const dogs = r && Array.isArray(r.dogs) ? r.dogs.filter((d) => d && Array.isArray(d.worn)) : [];
     if (!dogs.length) return;
+    for (const d of dogs) if (d.serial > newest && d.serial < 1e7) newest = d.serial;
     $("spotlight-dogs").append(...dogs.map((d) => dogCard(d, null, "h3")));
     $("spotlight").hidden = false;
   }

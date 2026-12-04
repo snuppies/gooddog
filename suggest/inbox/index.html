@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<title>Suggestions Inbox · Good Dog</title>
+<link rel="stylesheet" href="../../assets/site.css?v=20261203b">
+<style>
+#login { display: flex; flex-direction: column; gap: 12px; }
+#login .field { flex: none; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.check input { width: auto; }
+.bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+#notes { display: flex; flex-direction: column; gap: 12px; }
+.note { display: flex; flex-direction: column; gap: 8px; }
+.note-head { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.note-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font-size: 15.5px; line-height: 1.6; }
+.btn.small { padding: 5px 10px; font-size: 13px; }
+.empty { text-align: center; padding: 28px 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../../"><picture><source srcset="../../assets/logo-sm.png" media="(prefers-reduced-motion: reduce)"><img src="../../assets/logo-sm.webp" width="240" height="126" alt="Good Dog"></picture></a>
+    <nav class="nav" aria-label="Tools">
+      <a href="../../temple/">Temple</a>
+      <a href="../../bone/">Golden Bone</a>
+      <a href="../../sell/">Sell prices</a>
+      <a href="../../shops/">Shops</a>
+      <a href="../../lookup/">Fish, monsters &amp; items</a>
+      <a href="../../dog/">Outfits</a>
+      <a href="../../nexus/">Torment Nexus</a>
+      <a href="../../about/">About</a>
+    </nav>
+  </header>
+  <section>
+    <h1>Suggestions Inbox</h1>
+    <p class="lede">The notes people left on the <a href="../">Comments &amp; suggestions</a> page, newest first. Only someone with the inbox password can see them.</p>
+  </section>
+
+  <form class="card" id="login" aria-label="Open the inbox">
+    <div class="field">
+      <label for="pw">Inbox password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+    </div>
+    <label class="check"><input id="remember" type="checkbox"> Remember on this device</label>
+    <p class="err" id="err" role="alert" hidden></p>
+    <div class="row"><button class="btn primary" type="submit" id="open">Open inbox</button></div>
+  </form>
+
+  <section id="box" hidden>
+    <div class="bar">
+      <p class="muted" id="summary" aria-live="polite"></p>
+      <div class="row">
+        <button class="btn small" type="button" id="refresh">Refresh</button>
+        <button class="btn small" type="button" id="lock">Lock</button>
+      </div>
+    </div>
+    <div id="notes"></div>
+    <p class="row" id="more-row" hidden><button class="btn" type="button" id="more">Show older notes</button></p>
+  </section>
+</div>
+<script>
+(() => {
+  "use strict";
+  const API = "https://api.gooddog.cc";
+  const SAVED = "gooddog-inbox-password";
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids.filter((k) => k != null && k !== "")); return e; };
+  let password = "";
+  let cursor = null;
+  let shown = 0;
+
+  const store = {
+    get() { try { return localStorage.getItem(SAVED) || ""; } catch (e) { return ""; } },
+    set(v) { try { localStorage.setItem(SAVED, v); } catch (e) {} },
+    clear() { try { localStorage.removeItem(SAVED); } catch (e) {} },
+  };
+
+  async function call(path, method) {
+    const res = await fetch(API + path, { method: method || "GET", headers: { Authorization: "Bearer " + password }, cache: "no-store", credentials: "omit" });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(body.error || "The inbox answered " + res.status + "."); e.status = res.status; throw e; }
+    return body;
+  }
+
+  function when(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return "";
+    return d.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric" });
+  }
+
+  function summary() {
+    $("summary").textContent = shown === 0 ? "" : shown + (shown === 1 ? " note" : " notes") + (cursor ? " so far" : "");
+  }
+
+  function card(n) {
+    const del = el("button", { className: "btn small", type: "button", textContent: "Delete" });
+    const c = el("article", { className: "card note" },
+      el("div", { className: "note-head" },
+        el("span", null, el("span", { className: "tag", textContent: n.topic || "Other" }), " ", el("span", { className: "muted", textContent: when(n.at) })),
+        del),
+      el("p", { className: "note-text", textContent: n.text || "" }));
+    del.addEventListener("click", async () => {
+      if (del.dataset.sure !== "1") { del.dataset.sure = "1"; del.textContent = "Really delete?"; return; }
+      del.disabled = true;
+      try {
+        await call("/inbox/" + encodeURIComponent(n.id), "DELETE");
+        c.remove();
+        shown--;
+        summary();
+        if (!$("notes").children.length) empty();
+      } catch (x) {
+        del.disabled = false;
+        del.textContent = "Couldn't delete. Try again";
+        del.dataset.sure = "";
+      }
+    });
+    return c;
+  }
+
+  function empty() {
+    $("notes").replaceChildren(el("div", { className: "card empty" }, el("p", { className: "muted", textContent: "No notes right now. 🐾" })));
+  }
+
+  async function load(more) {
+    const body = await call("/inbox" + (more && cursor ? "?cursor=" + encodeURIComponent(cursor) : ""));
+    if (!more) { $("notes").replaceChildren(); shown = 0; }
+    for (const n of body.notes || []) $("notes").append(card(n));
+    shown += (body.notes || []).length;
+    cursor = body.cursor || null;
+    $("more-row").hidden = !cursor;
+    if (!shown) empty();
+    summary();
+  }
+
+  async function open(pw, fromSaved) {
+    password = pw;
+    $("err").hidden = true;
+    $("open").disabled = true;
+    try {
+      await load(false);
+      if (!fromSaved && $("remember").checked) store.set(pw);
+      $("login").hidden = true;
+      $("box").hidden = false;
+    } catch (x) {
+      if (x.status === 401) store.clear();
+      $("err").textContent = x instanceof TypeError ? "Couldn't reach the inbox. Check your connection." : x.message;
+      $("err").hidden = false;
+      $("login").hidden = false;
+      $("box").hidden = true;
+    } finally {
+      $("open").disabled = false;
+    }
+  }
+
+  $("login").addEventListener("submit", (e) => { e.preventDefault(); if ($("pw").value) open($("pw").value, false); });
+  $("refresh").addEventListener("click", () => load(false).catch((x) => { $("summary").textContent = x.message; }));
+  $("more").addEventListener("click", () => load(true).catch((x) => { $("summary").textContent = x.message; }));
+  $("lock").addEventListener("click", () => {
+    store.clear();
+    password = "";
+    $("pw").value = "";
+    $("notes").replaceChildren();
+    $("box").hidden = true;
+    $("login").hidden = false;
+  });
+
+  const saved = store.get();
+  if (saved) { $("remember").checked = true; open(saved, true); }
+})();
+</script>
+</body>
+</html>

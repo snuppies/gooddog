@@ -12,6 +12,7 @@ dogonline.wiki API in the visitor's browser and cached for a day.
 | `/sell/` | Auction House sell prices: value × 0.7 × market, rounded up |
 | `/lookup/` | Fish, Monsters & Items: item lookup (`#item=Name`) on top, with drop-down lists below for the Fish finder (`#fish=…&spot=…`), Monster Guide (Category:Enemies, {{Enemy Info}}, `#monster=…`) and every item (`#items`). Old `/fish/`, `/monsters/` and `/item/` links redirect here |
 | `/shops/` | Shop prices: every shop's stock and prices, with today's Auction resale price |
+| `/suggest/` | Comments & suggestions: an anonymous note box (needs the lookup service and its two extra settings below). The owner reads notes at `/suggest/inbox/` with a password |
 | `/dog/` | Outfit lookup: type a dog's ID number to see everything it's wearing (needs the lookup service below) |
 
 Shared files: `assets/site.css` (look), `assets/wiki.js` (wiki client, sell formula, FishingRow parser)
@@ -79,3 +80,36 @@ The game's dog pages are public, but browsers won't let gooddog.cc read them dir
 The free Workers plan (100,000 requests a day) is plenty. Only gooddog.cc may call it
 from a browser. To change what it answers, edit the code in the dashboard (or here, then
 paste it again).
+
+## Comments & suggestions box
+
+`/suggest/` sends each note to the same Worker (`POST /suggest`), which keeps it in a
+Cloudflare KV namespace. Notes are read and deleted at `/suggest/inbox/` (not linked
+anywhere, hidden from search engines), which asks the Worker for them with a password.
+
+What a note keeps: the words typed, the kind of note, and the hour it arrived. The Worker
+never reads the visitor's IP address, browser or cookies and never writes logs. Spam brakes:
+a hidden field that bots fill in, a minimum time on the page, 2,000 characters at most,
+only gooddog.cc may send, and 200 notes a day for the whole site.
+
+Set it up once (after the Worker above exists):
+
+1. **Make the storage.** Cloudflare dashboard → **Storage & Databases** → **KV** →
+   **Create** (or **Create instance**). Name it `gooddog-suggestions` and create it.
+2. **Connect it to the Worker.** Workers & Pages → `gooddog-api` → **Settings** →
+   **Bindings** → **Add binding** → **KV namespace**. Variable name: `SUGGESTIONS`
+   (exactly like that). KV namespace: `gooddog-suggestions`. Save.
+3. **Pick the inbox password.** Same **Settings** page → **Variables and Secrets** →
+   **Add**. Type: **Secret**. Variable name: `INBOX_PASSWORD`. Value: a password of at
+   least 12 characters that you don't use anywhere else. Save. (It lives only in
+   Cloudflare; it is never written in this repository.)
+4. **Update the code.** Press **Edit code**, replace everything with the latest
+   `worker/worker.js`, and press **Deploy**.
+5. **Keep it anonymous.** Under **Settings** → **Observability**, make sure **Workers Logs**
+   is turned off (switch it off if it's on), so Cloudflare doesn't keep a log of each visit.
+6. **Try it.** Send a note from `https://gooddog.cc/suggest/`, then open
+   `https://gooddog.cc/suggest/inbox/`, type the password, and it should be there.
+
+To change the password later, edit the `INBOX_PASSWORD` secret. You can also see the raw
+notes in the dashboard under KV → `gooddog-suggestions` → **KV Pairs**. The free plan
+(1,000 saves and 100,000 reads a day) is plenty.

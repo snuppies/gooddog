@@ -3,195 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/png" href="../assets/favicon.png">
-<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<link rel="canonical" href="https://gooddog.cc/fish/">
-<title>Dog Online Fish Finder: Where to Catch Every Fish · Good Dog</title>
-<meta name="description" content="Find where to catch any fish in Dog Online: spot, bait, rod, time of day and weather.">
-<link rel="stylesheet" href="../assets/site.css?v=20261203b">
-<style>
-.fish { display: grid; grid-template-columns: 48px 1fr; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.fish:last-child { border-bottom: 0; }
-.fish img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; grid-row: span 2; background: var(--panel-2); border-radius: 10px; }
-.fish h3 { margin: 0; font-size: 16px; }
-.fish h3 a { color: var(--fg); text-decoration: none; }
-.fish h3 a:hover { text-decoration: underline; }
-.ways { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
-.way { color: var(--muted); }
-.way b { color: var(--fg); font-weight: 600; }
-.check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
-.check input { width: auto; }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="../"><picture><source srcset="../assets/logo-sm.png" media="(prefers-reduced-motion: reduce)"><img src="../assets/logo-sm.webp" width="240" height="126" alt="Good Dog"></picture></a>
-    <nav class="nav" aria-label="Tools">
-      <a href="../temple/">Temple</a>
-      <a href="../bone/">Golden Bone</a>
-      <a href="../sell/">Sell prices</a>
-      <a href="../shops/">Shops</a>
-      <a href="../fish/" aria-current="page">Fish finder</a>
-      <a href="../monsters/">Monsters</a>
-      <a href="../item/">Items</a>
-      <a href="../dog/">Outfits</a>
-      <a href="../nexus/">Torment Nexus</a>
-      <a href="../about/">About</a>
-    </nav>
-  </header>
-  <section>
-    <h1>Fish Finder</h1>
-    <p class="lede">Search for a fish to see where it bites, or pick a spot, time and weather to see everything you could catch right now.</p>
-  </section>
-
-  <section class="card" aria-label="Filters">
-    <div class="row">
-      <div class="field" style="flex-basis:220px">
-        <label for="q">Fish name</label>
-        <input id="q" type="search" autocomplete="off" placeholder="e.g. Coelacanth">
-      </div>
-      <div class="field"><label for="spot">Spot</label><select id="spot"><option value="">Any spot</option></select></div>
-      <div class="field"><label for="time">Time of day</label><select id="time"><option value="">Any time</option></select></div>
-      <div class="field"><label for="weather">Weather</label><select id="weather"><option value="">Any weather</option></select></div>
-    </div>
-    <div class="row" style="justify-content:space-between;align-items:center;margin-top:10px">
-      <label class="check"><input type="checkbox" id="junk"> Also show things that aren't fish (boots, tokens…)</label>
-      <button type="button" class="btn" id="reload">Refresh from wiki</button>
-    </div>
-  </section>
-
-  <section class="card" aria-live="polite">
-    <p class="muted" id="status" style="margin:0">Loading fishing spots from the wiki…</p>
-    <div id="list"></div>
-  </section>
-  <footer>
-    <p>A fan-made site. Not affiliated with or endorsed by Dog Online. <a href="../about/">About this site</a> · <a href="../suggest/">Comments &amp; suggestions</a>.</p>
-    <p>Item, fishing and monster data comes live from the community <a href="https://dogonline.wiki" rel="noopener">dogonline.wiki</a>.</p>
-  </footer>
-</div>
-<script src="../assets/wiki.js?v=20261129d"></script>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://gooddog.cc/lookup/">
+<title>The Fish Finder has moved · Good Dog</title>
 <script>
-(() => {
-  "use strict";
-  const W = window.DogWiki;
-  const $ = (id) => document.getElementById(id);
-  const q = $("q"), spotSel = $("spot"), timeSel = $("time"), weatherSel = $("weather"), junk = $("junk");
-  const status = $("status"), list = $("list");
-  const MAX = 80;
-  const TIMES = ["Morning", "Afternoon", "Evening", "Night"];
-  let data = null; // { fish: [{name, file, isFish, ways:[{spot, spotTitle, bait, tool, timeOfDay, weather}]}], spots, weathers }
-
-  async function load(force) {
-    status.textContent = "Loading fishing spots from the wiki…";
-    list.textContent = "";
-    if (force) { try { Object.keys(localStorage).filter((k) => k.startsWith("dw:")).forEach((k) => localStorage.removeItem(k)); } catch (e) {} }
-    try {
-      // 1–2. Every FishingRow on every fishing spot page.
-      const { spots, rows } = await W.loadFishing();
-      const byFish = new Map();
-      for (const row of rows) {
-        const key = W.norm(row.name);
-        if (!byFish.has(key)) byFish.set(key, { name: row.name, file: row.file, isFish: false, ways: [] });
-        const way = { spot: row.spot, bait: row.bait, tool: row.tool, timeOfDay: row.timeOfDay, weather: row.weather };
-        const f = byFish.get(key);
-        if (!f.ways.some((w) => JSON.stringify(w) === JSON.stringify(way))) f.ways.push(way);
-      }
-      // 3. Mark which catches are real fish (wiki "Fish" category).
-      const names = [...byFish.values()].map((f) => f.name);
-      for (let i = 0; i < names.length; i += 50) {
-        const r = await W.api({ action: "query", prop: "categories", clcategories: "Category:Fish", cllimit: "max", redirects: "1", titles: names.slice(i, i + 50).join("|") });
-        const qy = r.query || {};
-        const back = new Map();
-        for (const x of (qy.redirects || []).concat(qy.normalized || [])) back.set(x.to, x.from);
-        for (const pg of qy.pages || []) {
-          if (!(pg.categories && pg.categories.length)) continue;
-          for (const t of [pg.title, back.get(pg.title), back.get(back.get(pg.title))]) {
-            if (t && byFish.has(W.norm(t))) { const f = byFish.get(W.norm(t)); f.isFish = true; f.title = pg.title; }
-          }
-        }
-      }
-      const fish = [...byFish.values()].sort((a, b) => a.name.localeCompare(b.name));
-      const weathers = new Set();
-      fish.forEach((f) => f.ways.forEach((w) => w.weather.forEach((x) => { if (!/^all$/i.test(x)) weathers.add(x); })));
-      data = { fish, spots: spots.slice().sort(), weathers: [...weathers].sort() };
-      fill(spotSel, data.spots); fill(timeSel, TIMES); fill(weatherSel, data.weathers);
-      readHash();
-      render();
-    } catch (e) {
-      status.innerHTML = "";
-      status.append(Object.assign(document.createElement("span"), { className: "err", textContent: "Couldn't load from the wiki (" + e.message + "). Try again in a minute." }));
-    }
-  }
-
-  function fill(sel, values) {
-    const keep = sel.value;
-    while (sel.options.length > 1) sel.remove(1);
-    for (const v of values) sel.add(new Option(v, v));
-    sel.value = values.includes(keep) ? keep : "";
-  }
-
-  const fits = (vals, want) => !want || !vals.length || vals.some((v) => /^all$/i.test(v) || v.toLowerCase() === want.toLowerCase());
-
-  function render() {
-    if (!data) return;
-    const text = W.norm(q.value);
-    const shown = [];
-    for (const f of data.fish) {
-      if (!junk.checked && !f.isFish) continue;
-      if (text && !W.norm(f.name).includes(text)) continue;
-      const ways = f.ways.filter((w) => (!spotSel.value || w.spot === spotSel.value) && fits(w.timeOfDay, timeSel.value) && fits(w.weather, weatherSel.value));
-      if (ways.length) shown.push({ f, ways });
-    }
-    list.textContent = "";
-    const total = data.fish.filter((f) => junk.checked || f.isFish).length;
-    status.textContent = shown.length
-      ? (shown.length === total ? total + " catches across " + data.spots.length + " spots." : shown.length + " of " + total + " match.") + (shown.length > MAX ? " Showing the first " + MAX + "; narrow it down to see more." : "")
-      : "Nothing matches. Try fewer filters.";
-    for (const { f, ways } of shown.slice(0, MAX)) {
-      const el = document.createElement("article"); el.className = "fish";
-      const img = Object.assign(document.createElement("img"), { src: W.fileUrl(f.file), alt: "", loading: "lazy", width: 48, height: 48 });
-      img.addEventListener("error", () => { img.style.visibility = "hidden"; }, { once: true });
-      const h = document.createElement("h3");
-      h.append(Object.assign(document.createElement("a"), { href: W.pageUrl(f.title || f.name), textContent: f.name, target: "_blank", rel: "noopener" }));
-      const wb = document.createElement("div"); wb.className = "ways";
-      for (const w of ways) {
-        const d = document.createElement("div"); d.className = "way";
-        const spot = Object.assign(document.createElement("a"), { href: W.pageUrl(w.spot), textContent: w.spot, target: "_blank", rel: "noopener" });
-        d.append(spot, " · ", bold("Bait: "), w.bait || "none", " · ", bold("Rod: "), w.tool || "any", " · ", bold("Time: "), w.timeOfDay.join(", ") || "All", " · ", bold("Weather: "), w.weather.join(", ") || "All");
-        wb.append(d);
-      }
-      el.append(img, h, wb);
-      list.append(el);
-    }
-    writeHash();
-  }
-  function bold(t) { return Object.assign(document.createElement("b"), { textContent: t }); }
-
-  // Shareable links: #q=salmon&spot=Pond&time=Night&weather=Rainy
-  function writeHash() {
-    const p = new URLSearchParams();
-    if (q.value.trim()) p.set("q", q.value.trim());
-    if (spotSel.value) p.set("spot", spotSel.value);
-    if (timeSel.value) p.set("time", timeSel.value);
-    if (weatherSel.value) p.set("weather", weatherSel.value);
-    const h = p.toString();
-    history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
-  }
-  function readHash() {
-    const p = new URLSearchParams(location.hash.slice(1));
-    if (p.has("q")) q.value = p.get("q");
-    for (const [sel, k] of [[spotSel, "spot"], [timeSel, "time"], [weatherSel, "weather"]]) if (p.has(k)) sel.value = p.get(k);
-  }
-
-  let t = 0;
-  q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(render, 120); });
-  [spotSel, timeSel, weatherSel, junk].forEach((x) => x.addEventListener("change", render));
-  $("reload").addEventListener("click", () => load(true));
-  load(false);
+// The Fish Finder now lives on the Fish, Monsters & Items page. Keep old links (and their #filters) working.
+(function () {
+  var o = new URLSearchParams();
+  var p = new URLSearchParams(location.hash.slice(1));
+  o.set("fish", p.get("q") || "");
+  ["spot", "time", "weather"].forEach(function (k) { if (p.get(k)) o.set(k, p.get(k)); });
+  location.replace("../lookup/#" + o.toString().replace(/=(?=&|$)/g, ""));
 })();
 </script>
-<script src="../assets/eggs.js?v=20261203a"></script>
-<script src="../assets/search.js?v=20261204b"></script>
+<meta http-equiv="refresh" content="0; url=../lookup/#fish">
+<style>body { background: #0B1F3B; color: #FFF2C6; font: 16px/1.5 system-ui, sans-serif; padding: 40px 16px; text-align: center; } a { color: #F6C445; }</style>
+</head>
+<body>
+<p>The Fish Finder has moved to <a href="../lookup/#fish">Fish, Monsters &amp; Items</a>.</p>
 </body>
 </html>

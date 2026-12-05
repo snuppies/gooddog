@@ -238,7 +238,7 @@
   }
 
   // Link to our own item page.
-  function itemHref(name, base) { return (base || "../") + "item/#" + encodeURIComponent(name); }
+  function itemHref(name, base) { return (base || "../") + "lookup/#item=" + encodeURIComponent(name); }
 
 
   // Text that may hold spoiler markers (from cleanWiki) -> nodes with tap-to-reveal spoilers.

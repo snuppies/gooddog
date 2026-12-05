@@ -9,9 +9,9 @@
     ["Temple Tile Solver", "temple/", "temple tiles puzzle lights"],
     ["Golden Bone Solver", "bone/", "golden bone rush hour sliding blocks"],
     ["Sell Price Calculator", "sell/", "sell price auction house market"],
-    ["Fish Finder", "fish/", "fish fishing bait rod spot"],
-    ["Monster Guide", "monsters/", "monsters enemies lonely tower bosses"],
-    ["Item Lookup", "item/", "items lookup drops"],
+    ["Fish Finder", "lookup/#fish", "fish fishing bait rod spot"],
+    ["Monster Guide", "lookup/#monster", "monsters enemies lonely tower bosses"],
+    ["Item Lookup", "lookup/", "items lookup drops"],
     ["Outfit Lookup", "dog/", "outfits dogs clothes wearing cosmetics fashion spotlight"],
     ["Torment Nexus Guide", "nexus/", "torment nexus guide strategy farm enemies lonely tower scythe donut sakura stick dogmatic seal"],
   ];
@@ -112,8 +112,8 @@
     if (tools.length) { grp("Tools"); tools.forEach(([name, path]) => out.append(link(name, ROOT + path))); }
     if (hits === null) { const li = document.createElement("li"); li.className = "none"; li.textContent = "Searching the wiki…"; if (input.value.trim().length > 1) out.append(li); }
     else {
-      const groups = { monster: ["Monsters", (t) => ROOT + "monsters/#q=" + encodeURIComponent(t), "Monster Guide"],
-        fish: ["Fish", (t) => ROOT + "fish/#q=" + encodeURIComponent(t), "Fish Finder"],
+      const groups = { monster: ["Monsters", (t) => ROOT + "lookup/#monster=" + encodeURIComponent(t), "Monster Guide"],
+        fish: ["Fish", (t) => ROOT + "lookup/#fish=" + encodeURIComponent(t), "Fish Finder"],
         item: ["Items & wiki pages", (t) => ROOT + "page/#" + encodeURIComponent(t), ""] };
       for (const k of ["monster", "fish", "item"]) {
         const list = hits.filter(([, kk]) => kk === k);

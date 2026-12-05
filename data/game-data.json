@@ -1,6 +1,6 @@
 {
  "format": 1,
- "updated": "2026-12-04T09:00:00.000Z",
+ "updated": "2026-12-05T08:00:00.000Z",
  "market": {
   "id": "hot",
   "label": "Looking hot",
@@ -43,7 +43,7 @@
   },
   "farmers": {
    "name": "Dogtown Farmers Market",
-   "seen": "2026-12-04T09:00:00.000Z"
+   "seen": "2026-12-05T08:00:00.000Z"
   },
   "fashion": {
    "name": "The Fashion Hut",
@@ -55,7 +55,7 @@
   },
   "hottopic": {
    "name": "Hot Dog Topic",
-   "seen": "2026-12-04T09:00:00.000Z"
+   "seen": "2026-12-05T08:00:00.000Z"
   },
   "igloo": {
    "name": "Sno Haus of Battle Items",
@@ -1647,6 +1647,17 @@
    ]
   },
   {
+   "name": "Clown Nose",
+   "image": "img/cosmetics/nose/item_clown_nose.png",
+   "value": 7500,
+   "shops": [
+    {
+     "shop": "hottopic",
+     "price": 7500
+    }
+   ]
+  },
+  {
    "name": "Coconut",
    "image": "img/items/food/item_coconut.png",
    "value": 50
@@ -2165,6 +2176,17 @@
     {
      "shop": "construction-junction",
      "price": 1000
+    }
+   ]
+  },
+  {
+   "name": "Eared Socks",
+   "image": "img/cosmetics/shoes/clothes_eared_socks.png",
+   "value": 7500,
+   "shops": [
+    {
+     "shop": "hottopic",
+     "price": 7500
     }
    ]
   },
@@ -4518,6 +4540,17 @@
    "value": 600
   },
   {
+   "name": "Pink Striped Socks",
+   "image": "img/cosmetics/shoes/clothes_striped_socks_pink.png",
+   "value": 4000,
+   "shops": [
+    {
+     "shop": "hottopic",
+     "price": 4000
+    }
+   ]
+  },
+  {
    "name": "Pink Tie",
    "image": "img/cosmetics/neck/clothes_tie_pink.png",
    "value": 500,
@@ -5769,6 +5802,17 @@
    "name": "Scorpion Fish",
    "image": "img/items/fish/desert/item_scorpion_fish.png",
    "value": 2000
+  },
+  {
+   "name": "Screeny Smile",
+   "image": "img/cosmetics/face/clothes_screeny_smile.png",
+   "value": 50000,
+   "shops": [
+    {
+     "shop": "hottopic",
+     "price": 50000
+    }
+   ]
   },
   {
    "name": "Sea Angel",
@@ -7112,6 +7156,17 @@
     {
      "shop": "fashion",
      "price": 2000
+    }
+   ]
+  },
+  {
+   "name": "Woof Tail",
+   "image": "img/cosmetics/cape/clothes_woof_tail.png",
+   "value": 75000,
+   "shops": [
+    {
+     "shop": "hottopic",
+     "price": 75000
     }
    ]
   },

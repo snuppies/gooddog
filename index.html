@@ -8,9 +8,20 @@
 <link rel="canonical" href="https://gooddog.cc/">
 <title>Good Dog: Dog Online Helper, Solvers & Guides</title>
 <meta name="description" content="Fan-made Dog Online helper tools: Temple tile solver, Golden Bone solver, sell price calculator, fish finder, monster guide and item lookup.">
-<meta property="og:title" content="Good Dog: tools for Dog Online">
-<meta property="og:description" content="Tools for Dog Online!">
-<meta property="og:image" content="https://gooddog.cc/assets/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Good Dog">
+<meta property="og:url" content="https://gooddog.cc/">
+<meta property="og:title" content="Good Dog: Dog Online Helper, Solvers & Guides">
+<meta property="og:description" content="Fan-made Dog Online helper tools: Temple tile solver, Golden Bone solver, sell price calculator, fish finder, monster guide and item lookup.">
+<meta property="og:image" content="https://gooddog.cc/assets/share/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Good Dog (gooddog.cc): tools for Dog Online">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Good Dog: Dog Online Helper, Solvers & Guides">
+<meta name="twitter:description" content="Fan-made Dog Online helper tools: Temple tile solver, Golden Bone solver, sell price calculator, fish finder, monster guide and item lookup.">
+<meta name="twitter:image" content="https://gooddog.cc/assets/share/home.png">
+<meta name="theme-color" content="#0B1F3B">
 <link rel="stylesheet" href="assets/site.css?v=20261203b">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"Good Dog","alternateName":["gooddog.cc","Good Dog: Dog Online helper"],"url":"https://gooddog.cc/","description":"Fan-made helper tools for the browser game Dog Online."}
@@ -44,6 +55,13 @@
     <a class="card tool" href="dog/"><span class="ico">♥</span><h2>Outfit Lookup</h2><p>Type a dog's ID number to see everything it's wearing</p></a>
     <a class="card tool" href="nexus/"><span class="ico">↻</span><h2>Torment Nexus Guide</h2><p>Step by step: farm the same Lonely Tower enemy over and over in one fight</p></a>
   </section>
+  <section class="card gnews" id="gnews" aria-labelledby="gnews-h" hidden>
+    <div class="news-head">
+      <h2 id="gnews-h">What's new in the game</h2>
+      <span class="muted" id="gnews-date"></span>
+    </div>
+    <div id="gnews-body"></div>
+  </section>
   <section class="card news" aria-label="New on the wiki">
     <div class="news-head">
       <h2>New on the wiki</h2>
@@ -60,6 +78,14 @@
   .news-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 14px; }
   .news-list li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .news-list span { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+  .gnews .news-head { margin-bottom: 10px; }
+  .gnews h3, .gnews h4 { margin: 0 0 6px; font: 700 17px var(--display); }
+  .gnews h4 { font-size: 15.5px; }
+  .gnews ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 3px; font-size: 14.5px; }
+  .gnews .more { margin-top: 8px; font-size: 14px; }
+  .gnews details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .gnews summary { cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .gnews details > div { margin-top: 10px; display: flex; flex-direction: column; gap: 12px; }
   </style>
   <footer>
     <p>A fan-made site. Not affiliated with or endorsed by Dog Online. <a href="./about/">About this site</a> · <a href="./suggest/">Comments &amp; suggestions</a>.</p>
@@ -132,6 +158,39 @@
       loaded = false;
     }
   }
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  // What's new in the game: short update summaries kept in data/game-news.json (same site, no outside requests).
+  const box = document.getElementById("gnews");
+  const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids); return e; };
+  const day = (d) => new Date(d + "T12:00:00Z").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const entry = (u, head) => {
+    const div = el("div", { className: "gnews-entry" });
+    div.append(el(head, { textContent: u.title + (head === "h4" ? " · " + day(u.date) : "") }));
+    const ul = el("ul");
+    for (const p of u.points || []) ul.append(el("li", { textContent: p }));
+    div.append(ul);
+    if (u.link && /^https:\/\/dogonline\.net\//.test(u.link)) {
+      div.append(el("p", { className: "more" }, el("a", { href: u.link, rel: "noopener", textContent: "Read the patch notes on dogonline.net" })));
+    }
+    return div;
+  };
+  fetch("data/game-news.json", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).then((d) => {
+    const ups = d && Array.isArray(d.updates) ? d.updates.filter((u) => u && u.title && u.date) : [];
+    if (!ups.length) return;
+    const body = document.getElementById("gnews-body");
+    document.getElementById("gnews-date").textContent = day(ups[0].date);
+    body.append(entry(ups[0], "h3"));
+    if (ups.length > 1) {
+      const more = el("div");
+      for (const u of ups.slice(1, 6)) more.append(entry(u, "h4"));
+      body.append(el("details", null, el("summary", { textContent: "Earlier updates" }), more));
+    }
+    box.hidden = false;
+  }).catch(() => {});
 })();
 </script>
 <script src="assets/search.js?v=20261204c"></script>

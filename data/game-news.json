@@ -1,0 +1,29 @@
+{
+ "format": 1,
+ "about": "Short summaries of Dog Online game updates, newest first. Added by hand when a new update is spotted. Shown in the What's new box on the home page.",
+ "updates": [
+  {
+   "date": "2026-12-01",
+   "title": "December update",
+   "points": [
+    "Decorations Token at the Gachapon: fonts, music and backgrounds for your dog's page",
+    "Music Disc Exchange and new dog page songs",
+    "New Hot Dog Combo, Rice, and the Mallet Mutt random event",
+    "Temple of Dog can now drop songs",
+    "Some Lonely Tower items now have a cooldown"
+   ]
+  },
+  {
+   "date": "2026-11-17",
+   "title": "Patchnotes #1",
+   "link": "https://dogonline.net/news/november",
+   "points": [
+    "Dog names no longer have to be unique, and dog pages now have numbered addresses",
+    "Fishing rework: an energy bar, throw fish back at half energy, and you need a fishing tool",
+    "New Dogwoods trap spot with Skipper",
+    "Every dog gets its own Mothecary shop",
+    "New fish, cosmetics, recipes, books, seeds, breeds and Lonely Tower drops"
+   ]
+  }
+ ]
+}

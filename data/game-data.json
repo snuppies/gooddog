@@ -1,10 +1,10 @@
 {
  "format": 1,
- "updated": "2026-12-05T08:00:00.000Z",
+ "updated": "2026-12-05T09:00:00.000Z",
  "market": {
-  "id": "chugging",
-  "label": "Chugging along",
-  "seen": "2026-12-05T08:00:00.000Z"
+  "id": "slump",
+  "label": "In a slump",
+  "seen": "2026-12-05T09:00:00.000Z"
  },
  "marketLog": [
   {
@@ -22,6 +22,10 @@
   {
    "id": "chugging",
    "seen": "2026-12-05T08:00:00.000Z"
+  },
+  {
+   "id": "slump",
+   "seen": "2026-12-05T09:00:00.000Z"
   }
  ],
  "shops": {
@@ -370,6 +374,17 @@
    "name": "Batfish",
    "image": "img/items/fish/desert/item_batfish.png",
    "value": 880
+  },
+  {
+   "name": "Battloid Song",
+   "image": "img/items/decorations/item_cd.png",
+   "value": 1000,
+   "shops": [
+    {
+     "shop": "construction-junction",
+     "price": 1000
+    }
+   ]
   },
   {
    "name": "Beans",
@@ -2079,6 +2094,11 @@
    "value": 4000
   },
   {
+   "name": "Dog Braille for Beginners",
+   "image": "img/items/books/Badbook_Braille.png",
+   "value": 2000
+  },
+  {
    "name": "Dog Dice",
    "image": "img/items/transform/item_dog_dice.png",
    "value": 25
@@ -2098,6 +2118,11 @@
    "name": "Dog Egg",
    "image": "img/items/other/item_egg_dog.png",
    "value": 100
+  },
+  {
+   "name": "Dog Jelly",
+   "image": "img/items/transform/slimedog.png",
+   "value": 900
   },
   {
    "name": "Dog Potion",
@@ -2513,6 +2538,11 @@
      "price": 1500
     }
    ]
+  },
+  {
+   "name": "Fortune Cookie",
+   "image": "img/items/food/item_fortunecookie.png",
+   "value": 77
   },
   {
    "name": "Fossil Fish",
@@ -3236,6 +3266,11 @@
    "name": "Handfish",
    "image": "img/items/fish/pond/item_handfish.png",
    "value": 300
+  },
+  {
+   "name": "Hazmat Suit",
+   "image": "img/cosmetics/dress/clothes_hazmat_suit.png",
+   "value": 100
   },
   {
    "name": "Hearing Aid",
@@ -4442,6 +4477,11 @@
   {
    "name": "Pawlive",
    "image": "img/items/farm/olive/Pawlive.png",
+   "value": 100
+  },
+  {
+   "name": "Pawlive Tree Seeds",
+   "image": "img/items/farm/olive/SeedsPawlive.png",
    "value": 100
   },
   {
@@ -5770,17 +5810,6 @@
    "value": 5
   },
   {
-   "name": "Rocket Song",
-   "image": "img/items/decorations/item_cd.png",
-   "value": 1000,
-   "shops": [
-    {
-     "shop": "construction-junction",
-     "price": 1000
-    }
-   ]
-  },
-  {
    "name": "Rocketfish",
    "image": "img/items/fish/ice/item_rocketfish.png",
    "value": 2000
@@ -6857,6 +6886,11 @@
    "value": 500
   },
   {
+   "name": "Very Cool Stick",
+   "image": "img/items/weapons/Weapon_Upgrade_Magic_1.png",
+   "value": 250
+  },
+  {
    "name": "Very Large Cone",
    "image": "img/items/treasure/item_very_large_cone.png",
    "value": 25
@@ -7673,6 +7707,9 @@
   ],
   "pawberry bush": [
    "Pawberry Seeds"
+  ],
+  "pawlive tree": [
+   "Pawlive Tree Seeds"
   ],
   "pomnapple plant": [
    "Pomnapple Seed"
